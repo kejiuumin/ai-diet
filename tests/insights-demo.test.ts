@@ -41,6 +41,8 @@ describe('DEMO 데이터 정직성', () => {
       expect(d.period).toContain('DEMO');
       expect(r.domains.every((x) => x.domain.endsWith('.example'))).toBe(true);
       expect(r.issues.filter((i) => i.level === 'error')).toEqual([]);
+      // 정상 DEMO 분야에서는 수치 관계 경고도 없어야 한다 (경고는 시험 사례에서만)
+      expect(r.issues.filter((i) => i.kind === 'relation' || i.kind === 'duplicate')).toEqual([]);
       // 목록의 표본 요약은 식단과 같은 계산에서 나온다
       const counts = r.ais.filter((a) => a.status === 'ok').map((a) => a.obs.answers);
       expect(c.sample).toEqual({ min: Math.min(...counts), max: Math.max(...counts), models: counts.length });

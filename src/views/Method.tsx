@@ -174,7 +174,10 @@ export default function Method() {
         <h2>
           레시피의 등장 수준 판정 <span className="badge">기준은 잠정</span>
         </h2>
-        <p>90% 범위 전체가 한 구간 안에 들어갈 때만 수준을 말하고, 걸치면 판단을 보류합니다.</p>
+        <p>
+          90% 범위 전체가 한 구간 안에 들어갈 때만 수준을 말하고, 걸치면 판단을 보류합니다. 여러 AI를 합산할 때는 같은 질문에 대한 답변끼리 독립이 아니므로, 범위와 표본 판정에 가장 많이
+          답한 AI의 답변 수를 유효 표본으로 씁니다(보수적 계산). AI마다 판정이 크게 엇갈리면 따로 알립니다.
+        </p>
         <table className="rule-table">
           <thead>
             <tr>
@@ -193,10 +196,19 @@ export default function Method() {
             </tr>
             <tr>
               <td>
+                {TIER_INFO.moderate.mark} {TIER_INFO.moderate.label}
+              </td>
+              <td>
+                범위 전체가 {P(RULES.tier.lowHigh)}~{P(RULES.tier.highLow)} 안
+              </td>
+              <td>우선 요청</td>
+            </tr>
+            <tr>
+              <td>
                 {TIER_INFO.uncertain.mark} {TIER_INFO.uncertain.label}
               </td>
-              <td>어느 구간에도 다 들지 않음</td>
-              <td>우선 요청 + 링크 확인</td>
+              <td>범위가 경계({P(RULES.tier.lowHigh)} 또는 {P(RULES.tier.highLow)})에 걸침</td>
+              <td>우선 요청</td>
             </tr>
             <tr>
               <td>
@@ -216,13 +228,20 @@ export default function Method() {
               <td>
                 {TIER_INFO.insufficient.mark} {TIER_INFO.insufficient.label}
               </td>
-              <td>답변 {RULES.sample.limited}개 미만</td>
+              <td>(유효) 답변 {RULES.sample.limited}개 미만</td>
+              <td>관측 미반영, 선택한 조건만</td>
+            </tr>
+            <tr>
+              <td>
+                {TIER_INFO.none.mark} {TIER_INFO.none.label}
+              </td>
+              <td>관측이 없거나 그 유형 자료가 빠짐 (0건과 구분)</td>
               <td>관측 미반영, 선택한 조건만</td>
             </tr>
           </tbody>
         </table>
         <p>
-          그 밖에 '기타' 출처가 답변 절반 이상에 나오면 출처 성격을 직접 밝히라는 조건을, 출처 없는 답변이 {P(RULES.noCiteWarn)} 이상이면 주장마다 링크를 붙이라는 조건을 더합니다.
+          그 밖에 '기타' 출처가 답변 절반 이상에 나오면 출처 성격을 직접 밝히라는 조건을, 출처 없는 답변이 {P(RULES.noCiteWarn)} 이상이면 주장마다 링크를 붙이라는 조건을, 고르지 않은 유형이 범위 하한 {P(RULES.dominantLow)} 이상으로 쏠려 있으면 그 유형에만 기대지 말라는 조건을 더합니다. 조건마다 근거(관측 데이터·사용자 선택·정보 목적·기본 안전)를 함께 보여 줍니다. 이 프롬프트가 실제 AI의 출처 선택을 바꾸는지는 아직 검증하지 않았습니다.
         </p>
       </section>
 

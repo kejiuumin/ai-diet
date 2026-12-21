@@ -16,6 +16,8 @@ const PANEL: AiPanelMember[] = [
   { id: 'demo-naver-mode', name: '네이버 AI 모드' },
 ];
 const PERIOD = '2026-12-20 주 (DEMO)';
+/** GenRank week_start 형식(일요일). DEMO 값 */
+const WEEK = '2026-12-20';
 
 interface Spec {
   key: string;
@@ -135,8 +137,13 @@ function demoDomains(spec: Spec, ais: AiObservation[]): DomainObservation[] {
     }
   }
   // 보정 예시 하나: 원래 '기타'였던 도메인을 지도·목록으로 고친 경우
+  // 원래 유형(기타)으로 집계된 도메인이므로, AI별 수는 그 AI의 '기타' 등장 답변 수를 넘지 않게 맞춘다
   const fix = out.find((d) => d.type === 'directory');
-  if (fix) fix.originalType = 'other';
+  if (fix) {
+    fix.originalType = 'other';
+    for (const a of ais) if (fix.byModel[a.model.id] !== undefined) fix.byModel[a.model.id] = Math.min(fix.byModel[a.model.id], a.presence.other);
+    fix.answers = Object.values(fix.byModel).reduce((s, v) => s + v, 0);
+  }
   return out.sort((a, b) => b.answers - a.answers).slice(0, 50);
 }
 
@@ -153,6 +160,8 @@ function demoDiet(spec: Spec): CategoryDiet | null {
   return {
     category: NODES.find((n) => n.key === spec.key)!,
     period: PERIOD,
+    weekStart: WEEK,
+    panel: PANEL,
     unit: '답변 1개 (등장률: 그 유형을 1번 이상 인용한 답변의 비율)',
     source: 'DEMO: 실제 수집 전 화면 확인용',
     ais,
@@ -213,7 +222,7 @@ const CASES: Record<string, () => unknown> = {
   'demo-case-mismatch': () => {
     const d = caseDiet('demo-case-mismatch', '기간 불일치와 표본 차이', 90);
     d.ais[4] = { ...d.ais[4], answers: 20, citedAnswers: 12, presence: Object.fromEntries(SOURCE_TYPES.map((t) => [t, Math.min(12, d.ais[4].presence[t])])) as Record<SourceType, number> };
-    d.ais[0] = { ...d.ais[0], period: '2026-12-13 주 (DEMO)' };
+    d.ais[0] = { ...d.ais[0], period: '2026-12-13 주 (DEMO)', weekStart: '2026-12-13' };
     return d;
   },
   // 모든 AI가 표본 부족

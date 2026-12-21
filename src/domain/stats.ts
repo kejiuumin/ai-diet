@@ -19,7 +19,11 @@ export const RULES = {
 } as const;
 
 export type SampleLevel = 'sufficient' | 'limited' | 'insufficient' | 'none';
-export type Tier = 'high' | 'uncertain' | 'low' | 'near-zero' | 'insufficient' | 'none';
+/**
+ * 등급. moderate는 구간 전체가 '드물게'와 '자주' 사이에 있을 때(확실히 중간), uncertain은 구간이 경계에 걸쳐
+ * 어느 쪽인지 말할 수 없을 때다. 둘은 다르다: 앞의 것은 판단이 되고, 뒤의 것은 판단을 미룬다.
+ */
+export type Tier = 'high' | 'moderate' | 'uncertain' | 'low' | 'near-zero' | 'insufficient' | 'none';
 
 export interface Rate {
   k: number;
@@ -60,8 +64,12 @@ export function tierOf(r: Rate | null): Tier {
   if (r.high < RULES.tier.nearZeroHigh) return 'near-zero';
   if (r.high < RULES.tier.lowHigh) return 'low';
   if (r.low >= RULES.tier.highLow) return 'high';
+  if (r.low >= RULES.tier.lowHigh && r.high < RULES.tier.highLow) return 'moderate';
   return 'uncertain';
 }
+
+/** 판단에 쓸 수 있는 등급인지 (표본 부족·데이터 없음이 아님) */
+export const isJudged = (t: Tier) => t !== 'insufficient' && t !== 'none';
 
 /** 두 구간이 겹치는지. 겹치면 차이를 말하지 않는다 */
 export const overlaps = (a: Rate, b: Rate) => a.low <= b.high && b.low <= a.high;

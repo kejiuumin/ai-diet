@@ -1,0 +1,50 @@
+# 테스트 전용 워크플로: 타입 검사 · Lint · 단위 테스트 · 빌드 · 브라우저 테스트.
+# 배포, Pages, 비밀 값(API 키) 사용, 외부 API 호출은 하지 않는다. 저장소 내용은 읽기만 한다.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install browser (Chromium)
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (PC 1366px · 휴대폰 360px · 접근성)
+        run: npx playwright test
+        env:
+          # CI에서는 설치된 Chrome 대신 Playwright가 받은 Chromium을 쓴다
+          PW_CHANNEL: ''
+      - name: Keep test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

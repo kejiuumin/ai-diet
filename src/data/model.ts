@@ -46,6 +46,8 @@ export interface AiObservation {
   index?: IndexDisplay | null;
   /** 이 AI 자료의 기간이 분야 기간과 다를 때만 */
   period?: string;
+  /** 이 AI 자료의 주 시작일 (GenRank week_start 형식 YYYY-MM-DD, 일요일). 분야와 다를 때만 */
+  weekStart?: string;
 }
 
 export interface DomainObservation {
@@ -61,8 +63,12 @@ export interface DomainObservation {
 
 export interface CategoryDiet {
   category: CategoryNode;
-  /** 분석 기간 표기 */
+  /** 분석 기간 표기 (화면용 문구) */
   period: string;
+  /** 주 시작일 (GenRank week_start: YYYY-MM-DD, 일요일). 있으면 기간 비교는 이 값으로 한다 */
+  weekStart?: string;
+  /** 이 주에 측정한 AI 목록 (GenRank 패널). 있으면 자료가 빠진 AI를 알린다 */
+  panel?: AiPanelMember[];
   /** 집계 단위 설명 */
   unit: string;
   /** 데이터 출처 설명 */

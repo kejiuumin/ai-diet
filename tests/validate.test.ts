@@ -20,7 +20,7 @@ describe('자료 검사', () => {
   it('등장 수가 인용한 답변 수보다 많으면 그 AI만 뺀다', () => {
     const r = ok(checkDiet(diet([ai('a'), ai('b', 50, { portal: 60 }), ai('c')])));
     expect(r.ais[1].status).toBe('invalid');
-    expect(r.issues.some((i) => i.code === 'ai-invalid' && i.model === 'b')).toBe(true);
+    expect(r.issues.some((i) => i.code === 'presence-gt-cited' && i.kind === 'relation' && i.model === 'b')).toBe(true);
   });
 
   it('음수·소수·인용>답변·답변>질문은 표본 오류', () => {

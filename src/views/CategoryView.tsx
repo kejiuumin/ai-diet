@@ -1,3 +1,5 @@
+import { setPageMeta } from '../pageMeta';
+import { groupIssues, type Issue } from '../data/validate';
 import { useCallback, useEffect, useState } from 'react';
 import { provider } from '../data/provider';
 import type { CategoryNode } from '../data/model';
@@ -6,7 +8,7 @@ import { categoryLevel, rate, tierOf } from '../domain/stats';
 import { readDiet } from '../domain/insights';
 import { PresenceTable } from '../components/PresenceTable';
 import { RateDots } from '../components/RateDots';
-import { NutritionLabel } from '../components/NutritionLabel';
+import { LabelDeck } from '../components/LabelDeck';
 import { CompositionBars } from '../components/CompositionBars';
 import { ShareCard } from '../components/ShareCard';
 import { Dialog } from '../components/Dialog';
@@ -25,6 +27,10 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
   useEffect(() => {
     if (st.kind === 'ok') rememberCategory(categoryKey);
   }, [st.kind, categoryKey]);
+  const pageName = node?.name ?? (st.kind === 'ok' ? st.result.diet.category.name : '');
+  useEffect(() => {
+    if (pageName) setPageMeta(`${pageName}의 AI 정보 식단`, `${pageName} 분야에서 AI 답변이 인용한 출처 유형의 등장률을 AI별로 비교해 보세요. 데이터 출처: GenRank.com`);
+  }, [pageName]);
 
   if (st.kind === 'loading' || st.kind === 'idle') return <Loading what="분야 식단을" />;
   if (st.kind === 'error') return <ErrorState title="자료를 불러오지 못했습니다">{<p>네트워크 문제일 수 있어요. 잠시 뒤 다시 열어 주세요.</p>}</ErrorState>;
@@ -73,7 +79,7 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
   const counts = okAis.map((a) => a.obs.answers);
   const level = categoryLevel(okAis.length ? { min: Math.min(...counts), max: Math.max(...counts), models: okAis.length } : null);
   const readings = readDiet(c);
-  const warns = issues;
+  const warns = groupIssues(issues);
   const dotRows = okAis.map((a) => {
     const v = a.presence[type];
     const r = v === null ? null : rate(v, a.obs.answers);
@@ -153,14 +159,17 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
         </section>
       )}
 
-      {warns.length > 0 && (
-        <div className="notice" role="note">
+      {warns.excluded.length > 0 && (
+        <div className="notice bad" role="note" aria-label="표시에서 뺀 자료">
+          <b>표시에서 뺀 자료</b>
+          <p>숫자가 맞지 않는 자료는 그리지 않았어요.</p>
+          <IssueList groups={warns.excluded} />
+        </div>
+      )}
+      {warns.caution.length > 0 && (
+        <div className="notice" role="note" aria-label="주의할 점">
           <b>자료를 읽을 때 주의할 점</b>
-          <ul>
-            {warns.map((i, n) => (
-              <li key={n}>{i.message}</li>
-            ))}
-          </ul>
+          <IssueList groups={warns.caution} />
         </div>
       )}
 
@@ -207,11 +216,7 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
         <h2 id="labels-h" className="sec-title">
           AI별 정보 영양 성분표
         </h2>
-        <div className="labels">
-          {ais.map((a) => (
-            <NutritionLabel key={a.obs.model.id} ai={a} />
-          ))}
-        </div>
+        <LabelDeck ais={ais} />
       </section>
 
       <section className="panel" aria-labelledby="comp-h">
@@ -306,5 +311,20 @@ function Kids({ node, categories }: { node: CategoryNode; categories: CategoryNo
         ))}
       </ul>
     </section>
+  );
+}
+
+function IssueList({ groups }: { groups: { kind: string; label: string; list: Issue[] }[] }) {
+  return (
+    <dl className="issue-list">
+      {groups.map((g) => (
+        <div key={g.kind}>
+          <dt>{g.label}</dt>
+          {g.list.map((i, n) => (
+            <dd key={n}>{i.message}</dd>
+          ))}
+        </div>
+      ))}
+    </dl>
   );
 }

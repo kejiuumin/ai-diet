@@ -4,7 +4,7 @@ import type { CategoryNode } from '../data/model';
 import { SOURCE_TYPE_INFO, type SourceType } from '../domain/sourceTypes';
 import { PURPOSES, PURPOSE_INFO, TIER_INFO, type Purpose } from '../domain/labels';
 import { categoryLevel } from '../domain/stats';
-import { buildRecipe, previewTiers, EXPLAIN_LEVELS, EXTRAS, MAX_TYPES, SELECTABLE_TYPES, type Basis, type Extra, type ExplainLevel, type RecipeInput } from '../domain/recipe';
+import { buildRecipe, previewTiers, BASIS_LABEL, EXPLAIN_LEVELS, EXTRAS, MAX_TYPES, SELECTABLE_TYPES, type Basis, type Extra, type ExplainLevel, type RecipeInput } from '../domain/recipe';
 import { CategoryPicker } from '../components/CategoryPicker';
 import { RateDots } from '../components/RateDots';
 import { CopyButton } from '../components/CopyButton';
@@ -14,7 +14,13 @@ import { pct, rangeText } from '../components/format';
 import { useDiet } from '../hooks/useDiet';
 import { href, replaceParams } from '../route';
 
-const BASIS: Record<Basis, string> = { data: '관측 데이터 반영', user: '선택한 조건', base: '기본 조건' };
+const BASIS_ORDER: Basis[] = ['data', 'user', 'purpose', 'safety'];
+const BASIS_DESC: Record<Basis, string> = {
+  data: '이 분야의 GenRank.com 관측으로 정해진 조건',
+  user: '직접 고른 조건 (관측으로 검증하지 않음)',
+  purpose: '고른 정보 목적에 따라 들어간 조건',
+  safety: '모든 레시피에 들어가는 기본 안전 조건',
+};
 const isPurpose = (x: string | null): x is Purpose => !!x && (PURPOSES as string[]).includes(x);
 
 export default function Recipe({ categories, params }: { categories: CategoryNode[]; params: URLSearchParams }) {
@@ -271,7 +277,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
                           </small>
                         </p>
                       ) : (
-                        <p className="ev-stat">관측 데이터가 없어요.</p>
+                        <p className="ev-stat">{checked ? '이 유형의 자료가 빠져 있어요. 0건이 아니라 알 수 없는 상태예요.' : '관측 데이터가 없어요.'}</p>
                       )}
                       {e.perAi.length > 0 && <RateDots rows={e.perAi} color={SOURCE_TYPE_INFO[e.type].color} caption={`${SOURCE_TYPE_INFO[e.type].label} 출처의 AI별 등장률`} />}
                       <div className="ev-domains">
@@ -328,18 +334,29 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
               </div>
               <details className="why">
                 <summary>조건마다 왜 들어갔나요? ({recipe.conditions.filter((c) => c.basis === 'data').length}개는 관측 데이터 반영)</summary>
-                <ul>
-                  {recipe.conditions.map((c, i) => (
-                    <li key={i}>
-                      <span className={`basis-tag b-${c.basis}`}>{BASIS[c.basis]}</span>
-                      <b>{c.text}</b>
-                      <small>{c.reason}</small>
-                    </li>
-                  ))}
-                </ul>
+                {BASIS_ORDER.map((b) => {
+                  const list = recipe.conditions.filter((c) => c.basis === b);
+                  if (!list.length) return null;
+                  return (
+                    <section key={b} className="why-group" aria-label={BASIS_LABEL[b]}>
+                      <p className="why-head">
+                        <span className={`basis-tag b-${b}`}>{BASIS_LABEL[b]}</span> <small>{BASIS_DESC[b]}</small>
+                      </p>
+                      <ul>
+                        {list.map((c) => (
+                          <li key={c.id}>
+                            <b>{c.text}</b>
+                            <small>{c.reason}</small>
+                            <small className="why-src">근거: {c.source}</small>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  );
+                })}
               </details>
               <p className="disclaimer">
-                이 레시피는 지난 관측 기록을 바탕으로 질문을 다듬을 뿐, AI가 원하는 출처를 가져오거나 답이 정확하다고 보장하지 않아요. 출처는 직접 열어 확인해 주세요.
+                이 레시피는 지난 관측 기록을 바탕으로 질문을 다듬을 뿐이에요. 이 프롬프트가 AI의 출처 선택이나 답의 정확성을 바꾸는지는 아직 검증하지 않았어요. 출처는 직접 열어 확인해 주세요.
               </p>
             </>
           )}

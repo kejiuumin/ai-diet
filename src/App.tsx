@@ -1,3 +1,4 @@
+import { DEFAULT_DESC, setPageMeta } from './pageMeta';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { provider } from './data/provider';
 import type { CategoryNode, DataMeta } from './data/model';
@@ -24,6 +25,13 @@ function sectionOf(r: Route): Section {
 }
 
 const TITLES: Record<Section, string> = { home: '', explore: '분야 탐색', sources: '출처 탐험', method: '분석 방법', recipe: '정보 레시피' };
+const DESCS: Record<Section, string> = {
+  home: DEFAULT_DESC,
+  explore: '분야별로 AI 답변에 인용된 출처 유형 데이터가 얼마나 있는지 확인하고, 분야별 AI 정보 식단을 찾아보세요. 데이터 출처: GenRank.com',
+  sources: 'AI 답변이 실제로 인용한 사이트를 분야·출처 유형·AI별로 찾아보세요. 데이터 출처: GenRank.com',
+  method: 'AI DIET가 등장률·90% 범위·표본 수준을 계산하는 방법과, 재지 않는 것(정확성·품질 평가 아님)을 설명합니다.',
+  recipe: '분야·목적·원하는 출처 유형·설명 수준을 고르면, 그 분야의 관측에 맞춰 조건이 달라지는 프롬프트를 만들어 드려요.',
+};
 
 export default function App() {
   const [route, setRoute] = useState(parseRoute);
@@ -46,9 +54,11 @@ export default function App() {
     provider.loadMeta().then(setMeta, () => setMeta(null));
   }, []);
   const section = sectionOf(route);
+  // 분야 식단 화면(#/c/key)은 분야 이름을 아는 CategoryView가 직접 맞춘다 (자식 효과가 먼저 돌아 덮어쓰지 않게 여기서는 건너뛴다)
+  const isCategoryPage = route.parts[0] === 'c' && !!route.parts[1] && !route.parts[2];
   useEffect(() => {
-    document.title = `${TITLES[section] ? `${TITLES[section]} · ` : ''}AI DIET · AI 정보 편식 검사소`;
-  }, [section]);
+    if (!isCategoryPage) setPageMeta(TITLES[section], DESCS[section]);
+  }, [section, isCategoryPage]);
 
   const needCats = section !== 'home' && section !== 'method';
   let view;

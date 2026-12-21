@@ -10,6 +10,7 @@ export const LEVEL_INFO: Record<SampleLevel, { label: string; mark: string; desc
 
 export const TIER_INFO: Record<Tier, { label: string; mark: string }> = {
   high: { label: '자주 등장', mark: '▲' },
+  moderate: { label: '중간 정도 등장', mark: '◇' },
   uncertain: { label: '판단 보류', mark: '◆' },
   low: { label: '드물게 등장', mark: '▽' },
   'near-zero': { label: '거의 없음', mark: '✕' },
