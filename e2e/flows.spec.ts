@@ -60,7 +60,7 @@ test('공유 카드: 키보드로 열고, PNG 저장, Esc로 닫으면 초점 �
 test('USE 흐름: 정보 레시피를 만들고 복사, 주소로 조건 복원', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('#/recipe');
+  await page.goto('#/recipe?m=full');
   await expect(page.getByText('분야를 고르지 않으면')).toBeVisible();
 
   // 알고 싶은 것을 적으면 이름이 겹치는 분야를 후보로 보여 준다 (AI 호출 없음)
@@ -93,6 +93,7 @@ test('USE 흐름: 정보 레시피를 만들고 복사, 주소로 조건 복원'
   // 질문 내용은 주소에 남기지 않고, 나머지 조건은 주소로 복원된다
   expect(page.url()).toContain('c=demo-places-cafe');
   expect(page.url()).toContain('g=work');
+  expect(page.url()).toContain('m=full');
   expect(page.url()).not.toContain(encodeURIComponent('조용한'));
   await page.reload();
   await expect(page.getByRole('checkbox', { name: /^공공/ }).first()).toBeChecked();
@@ -111,7 +112,7 @@ test('레시피: 원하는 출처와 줄이고 싶은 출처는 겹치지 않는
 
 test('레시피: 같은 선택이라도 분야 관측이 다르면 조건이 달라진다', async ({ page }) => {
   const shapeOf = async (key: string) => {
-    await page.goto(`#/recipe?c=${key}&t=public,community,media`);
+    await page.goto(`#/recipe?c=${key}&t=public,community,media&m=full`);
     const items = page.locator('.why li');
     await expect(page.getByLabel('생성된 프롬프트')).toBeVisible();
     await page.locator('.why summary').click();
@@ -124,10 +125,10 @@ test('레시피: 같은 선택이라도 분야 관측이 다르면 조건이 달
 });
 
 test('레시피: 표본 부족·데이터 없음이면 관측을 근거로 쓰지 않는다', async ({ page }) => {
-  await page.goto('#/recipe?c=demo-content-drama&t=social');
+  await page.goto('#/recipe?c=demo-content-drama&t=social&m=full');
   await expect(page.getByRole('article', { name: 'SNS·영상 관측 근거' })).toContainText('판단할 수 있는 관측이 없어요');
   await expect(page.locator('.warnings')).toContainText('관측을 조건에 반영하지 않았어요');
-  await page.goto('#/recipe?c=demo-food-coffee-capsule&t=shopping');
+  await page.goto('#/recipe?c=demo-food-coffee-capsule&t=shopping&m=full');
   await expect(page.getByText('분야는 이번 주 관측 데이터가 없어요.').first()).toBeVisible();
   await expect(page.locator('.why summary')).toContainText('0개는 관측 데이터 반영');
 });
@@ -189,4 +190,27 @@ test('키보드: 본문 바로가기와 분석 방법 차례', async ({ page }) 
   await page.getByRole('link', { name: '레시피 판정' }).click();
   await expect(page.locator('#m-recipe')).toBeFocused();
   expect(page.url()).toContain('#/method');
+});
+
+test('레시피 빠른 모드: 질문 → 원하는 출처 → AI 세 단계로 프롬프트를 만들고, 자세히 모드로 이어진다', async ({ page }) => {
+  await page.goto('#/recipe');
+  await expect(page.getByRole('button', { name: /빠른 모드/ })).toHaveAttribute('aria-pressed', 'true');
+  const form = page.getByRole('form', { name: '레시피 조건 (빠른 모드)' });
+  await expect(form.getByRole('group')).toHaveCount(3); // 단계 3개 (fieldset)
+  await page.getByLabel(/무엇을 알고 싶으세요/).fill('조용한 카페 추천해 줘');
+  await page.getByRole('group', { name: '관련 분야 후보' }).getByRole('button', { name: /^카페 \(예시\)/ }).click();
+  await expect(form).toContainText('근거로 쓸 분야: 카페 (예시)');
+  await form.getByRole('checkbox', { name: '공공' }).check();
+  const prompt = page.getByLabel('생성된 프롬프트');
+  await expect(prompt).toContainText('조용한 카페 추천해 줘');
+  await expect(prompt).toContainText('공공');
+  // 빠른 모드 결과는 근거 상세를 숨기고, 버튼으로 자세히 모드를 연다
+  await expect(page.locator('.why')).toHaveCount(0);
+  await page.getByRole('button', { name: '근거와 세부 조건 보기' }).click();
+  await expect(page.getByRole('button', { name: /자세히/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.why')).toHaveCount(1);
+  // 고른 조건은 그대로 이어진다
+  await expect(page.getByLabel('분야 선택')).toHaveValue('demo-places-cafe');
+  await expect(page.getByRole('checkbox', { name: /^공공/ }).first()).toBeChecked();
+  await expect(page).toHaveURL(/m=full/);
 });

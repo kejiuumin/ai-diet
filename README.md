@@ -28,7 +28,7 @@ AI DIET는 이 관측을 분야별 "정보 식단"으로 보여 주고, 원하�
 | | 분야별 AI 식단 | 출처 유형별 등장률, AI별 비교(90% 범위), 영양 성분표, 공유 카드, **GenRank.com 같은 분야 순위로 가는 링크** |
 | | 출처 탐험 | 그 분야 답변에서 관측된 사이트(상위 20개): 유형·AI 거르기 |
 | | 분석 방법 | 재는 것과 재지 않는 것, 이번 데이터, 측정한 AI, 판정 기준, 알려진 한계 |
-| **USE · 정보 레시피** | 정보 레시피 | 알고 싶은 것 → (분야) → 목적 → 더 원하는·줄이고 싶은 출처 → 쓸 AI → 프롬프트 |
+| **USE · 정보 레시피** | 정보 레시피 | **빠른 모드**: 알고 싶은 것 → 더 원하는 출처 → 쓸 AI → 프롬프트 (3단계)<br>**자세히**: 여기에 분야·정보 목적·줄이고 싶은 출처·설명 수준·추가 조건과 근거 전체 |
 
 ### 정보 레시피는 관측에 따라 달라집니다
 - **근거 단계**: 고른 분야 → 상위 분야 → AI 전체 성향 순서로, 기준이 되는 모든 AI의 답변이 30개 이상인 가장 가까운 단계의 관측을 씁니다. 넓은 단계를 썼다면 알립니다.
@@ -58,6 +58,7 @@ AI DIET는 이 관측을 분야별 "정보 식단"으로 보여 주고, 원하�
 
 ## 검색 노출과 GenRank.com 연결
 - 앱은 해시 주소로 움직이지만, 빌드할 때 화면마다 실제 경로의 정적 페이지를 만듭니다(`scripts/prerender.mjs`): 분야 622개(`/c/분야키/`)와 화면 5개. 각 페이지에 제목·설명·기준 주소와 자바스크립트 없이 읽히는 요약을 넣습니다.
+- 공유 미리보기 이미지(`public/og.png`, 1200×630)는 `node scripts/og-image.mjs`가 실데이터로 그립니다. 모든 페이지에 `og:image`·`twitter:card=summary_large_image`.
 - `sitemap.xml` 567개 주소(홈 + 관측 있는 분야 561 + 화면 5), `robots.txt`. 관측이 없거나 예전 AI 구성으로만 관측된 분야 61개는 `noindex`.
 - 분야 페이지마다 GenRank.com의 같은 분야 순위(`https://www.genrank.com/ko-kr/c/{분야키}`)로 연결합니다.
 
@@ -91,7 +92,7 @@ npm run e2e:real     # 실데이터 빌드 브라우저 테스트
 ```
 collect/     수집(collect.mjs) · 가공(build-data.mjs) · 대조(verify-data.mjs) · 분석 기록(analysis/)
 public/data/ 가공한 데이터 (manifest · categories · ai-profiles · diets/분야키.json)
-scripts/     prerender.mjs (정적 페이지 · 사이트맵)
+scripts/     prerender.mjs (정적 페이지 · 사이트맵) · og-image.mjs (공유 미리보기 이미지)
 src/
   data/      model.ts · real.ts(실데이터) · demo.ts(DEMO, 테스트용) · validate.ts(자료 검사) · provider.ts
   domain/    stats.ts · recipe.ts · profile.ts · catalog.ts · insights.ts · labels.ts · sourceTypes.ts

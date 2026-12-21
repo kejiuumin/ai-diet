@@ -115,6 +115,8 @@ export interface Warning {
 /** 근거 단계: 분야 · 상위 분야 · AI 전체 성향 · 없음 */
 export type EvidenceLevel = 'category' | 'parent' | 'global' | 'none';
 export const LEVEL_LABEL: Record<EvidenceLevel, string> = { category: '이 분야', parent: '상위 분야', global: 'AI 전체 성향', none: '근거 없음' };
+/** 근거 단계 표기: '상위 분야(식품 및 음료)'. AI 전체 성향은 이름이 같아 한 번만 쓴다 */
+export const levelText = (level: EvidenceLevel, name: string) => (level === 'global' || !name ? LEVEL_LABEL[level] : `${LEVEL_LABEL[level]}(${name})`);
 
 export interface AiRate {
   id: string;
@@ -239,7 +241,7 @@ function evidenceFor(t: SourceType, s: RecipeSources, target: string): TypeEvide
 function describe(e: TypeEvidence, s: RecipeSources, target: string): string {
   const period = e.level === 'global' ? s.period : e.level === 'parent' ? (s.parent?.diet.period ?? s.period) : (s.category?.diet.period ?? s.period);
   const who = target === 'all' ? `${chatIds(s) ? '대화형 ' : ''}AI ${e.perAi.length}곳 중 가장 드물게 인용한 ${e.basisAi}` : e.basisAi;
-  return `${L(e.type)} — ${LEVEL_LABEL[e.level]}(${e.levelName}) · ${period} · ${who} · ${TIER_INFO[e.tier].label} ${pctText(e.rate!)}`;
+  return `${L(e.type)} — ${levelText(e.level, e.levelName)} · ${period} · ${who} · ${TIER_INFO[e.tier].label} ${pctText(e.rate!)}`;
 }
 
 interface TypeRule {
@@ -366,7 +368,7 @@ export function buildRecipe(input: RecipeInput, s: RecipeSources): Recipe {
   }
   if (s.category)
     for (const evs of group(evidence.filter((e) => e.level === 'parent' || e.level === 'global'), (e) => e.level))
-      warnings.push({ kind: 'fallback', text: `${tnames(evs)}: ${s.categoryName} 분야는 답변이 적어(기준 ${RULES.sample.limited}개 미만) ${LEVEL_LABEL[evs[0].level]}(${evs[0].levelName}) 관측을 근거로 썼어요. 이 분야와 다를 수 있어요.` });
+      warnings.push({ kind: 'fallback', text: `${tnames(evs)}: ${s.categoryName} 분야는 답변이 적어(기준 ${RULES.sample.limited}개 미만) ${levelText(evs[0].level, evs[0].levelName)} 관측을 근거로 썼어요. 이 분야와 다를 수 있어요.` });
   const whereOf = (e: TypeEvidence) => (e.level === 'global' ? '전체 분야' : `${e.levelName} 분야`);
   for (const evs of group(evidence.filter((e) => e.tier === 'low' || e.tier === 'near-zero'), (e) => `${e.tier}|${e.level}|${e.basisAi}`)) {
     const e = evs[0];
@@ -385,7 +387,7 @@ export function buildRecipe(input: RecipeInput, s: RecipeSources): Recipe {
   // ---------- 분야 전체 관측에서 나오는 조건: 판단할 수 있는 가장 가까운 단계 ----------
   const frame = LEVELS.find((l) => usable(rowsAt(l, s, target, (a) => [a.cited, a.answers])));
   if (frame) {
-    const fName = `${LEVEL_LABEL[frame]}(${levelName(frame, s)})`;
+    const fName = levelText(frame, levelName(frame, s));
     const worst = (rows: AiRate[]) => [...rows].filter((r) => r.rate && isJudged(r.tier)).sort((a, b) => b.rate!.p - a.rate!.p)[0];
     const other = worst(rowsAt(frame, s, target, (a) => [a.presence('other'), a.answers]));
     if (other && other.rate!.low >= RULES.otherWarnLow) {

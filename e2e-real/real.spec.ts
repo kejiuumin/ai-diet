@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 // 실데이터(public/data) 빌드 점검: 접근성 위반 0, 가로 넘침 0, 콘솔 오류 0, (휴대폰) 터치 영역 44px.
 // 값 자체(몇 %인지)는 주마다 바뀌므로 확인하지 않고, 화면의 규칙(표본 부족은 개수만, 상태별 안내 등)을 확인한다.
 const PAGES = [
+  '#/recipe?t=public,media', // 빠른 모드
   '#/',
   '#/ai',
   '#/explore',
@@ -80,7 +81,7 @@ test('AI 식습관 → 보완 레시피: AI가 미리 골라지고 덜 인용한
 });
 
 test('레시피: 세부 분야는 상위 분야 관측을 근거로 쓰고 그 사실을 알린다', async ({ page }) => {
-  await page.goto('#/recipe?c=products-food-coffee&t=public');
+  await page.goto('#/recipe?c=products-food-coffee&t=public&m=full');
   await expect(page.locator('.warnings')).toContainText('상위 분야(식품 및 음료)');
   const levels = page.getByRole('list', { name: '근거 단계별 자료' });
   await expect(levels).toContainText('판단에 쓰지 않아요');
@@ -88,7 +89,7 @@ test('레시피: 세부 분야는 상위 분야 관측을 근거로 쓰고 그 �
 });
 
 test('레시피: 분야 없이도 AI 전체 성향으로 만들고, 검색형 AI는 기준에서 뺀다', async ({ page }) => {
-  await page.goto('#/recipe?t=public');
+  await page.goto('#/recipe?t=public&m=full');
   await expect(page.getByRole('article', { name: '공공 관측 근거' })).toContainText('AI 전체 성향');
   await expect(page.getByRole('article', { name: '공공 관측 근거' })).not.toContainText('네이버');
   await expect(page.getByText('검색형 AI는 프롬프트를 넣는 방식이 아니라 기준에서 뺐어요')).toBeVisible();
@@ -121,7 +122,7 @@ test('정적 페이지 주소로 들어와도 앱 화면이 뜨고, 앱 안 링�
   await expect(page.getByRole('link', { name: /GenRank.com에서 '커피' AI 추천 브랜드 순위 보기/ })).toHaveAttribute('href', 'https://www.genrank.com/ko-kr/c/products-food-coffee');
   await page.getByRole('link', { name: '이 분야로 레시피 만들기' }).click();
   await expect(page).toHaveURL(/#\/recipe\?c=products-food-coffee/);
-  await expect(page.getByLabel('분야 선택')).toHaveValue('products-food-coffee');
+  await expect(page.getByRole('form', { name: '레시피 조건 (빠른 모드)' })).toContainText('근거로 쓸 분야: 커피');
   await page.goto('method/');
   await expect(page.getByRole('heading', { level: 1, name: /어떻게 재나요/ })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://kejiuumin.github.io/ai-diet/method/');
@@ -137,4 +138,15 @@ test('사이트맵과 robots', async ({ request }) => {
 test('분야 탐색: 전체 분야 수와 이번 주 관측 분야 수를 구분한다', async ({ page }) => {
   await page.goto('#/explore');
   await expect(page.locator('.explore .fine').first()).toContainText(/분야 622개 중 .*주 관측이 있는 분야 561개/);
+});
+
+test('공유 미리보기: 모든 페이지에 큰 이미지(og:image)와 그 파일이 있다', async ({ page, request }) => {
+  for (const path of ['', 'c/products-food-coffee/', 'ai/']) {
+    await page.goto(path);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://kejiuumin.github.io/ai-diet/og.png');
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  }
+  const img = await request.get('og.png');
+  expect(img.status()).toBe(200);
+  expect(img.headers()['content-type']).toContain('image/png');
 });

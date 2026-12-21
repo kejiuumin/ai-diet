@@ -55,7 +55,7 @@ test('분야 검색: 띄어쓰기 무시, 초성, 화살표 키 이동, 결과 �
 });
 
 test('분야 선택 상자: 검색 결과 없음과 고른 분야 유지', async ({ page }) => {
-  await page.goto('#/recipe?c=demo-places-cafe');
+  await page.goto('#/recipe?c=demo-places-cafe&m=full');
   const sel = page.getByLabel('분야 선택');
   await expect(sel).toHaveValue('demo-places-cafe');
   await page.getByLabel('분야 검색').fill('없는분야');

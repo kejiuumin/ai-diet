@@ -541,3 +541,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .genrank-link a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
 .genrank-link a::after { content: '↗'; margin-left: 4px; font-weight: 400; }
 .state-actions .genrank-link { margin: 0; }
+
+/* 레시피 모드 */
+.mode-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.mode-switch .btn small { font-weight: 500; margin-left: 4px; opacity: .85; }

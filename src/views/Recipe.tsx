@@ -15,6 +15,7 @@ import {
   GOALS,
   GOAL_INFO,
   LEVEL_LABEL,
+  levelText,
   MAX_AVOID,
   MAX_TYPES,
   SELECTABLE_TYPES,
@@ -62,6 +63,8 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
   const [extras, setExtras] = useState<Extra[]>((params.get('x') ?? '').split(',').filter((x): x is Extra => EXTRAS.some((e) => e.id === x)));
   const [target, setTarget] = useState(params.get('ai') ?? params.get('a') ?? 'all');
   const [useDomains, setUseDomains] = useState(params.get('d') === '1');
+  // 빠른 모드(질문 → 원하는 출처 → AI)가 기본. 자세한 조건이 주소에 있으면 자세히 모드로 연다
+  const [mode, setMode] = useState<'quick' | 'full'>(params.get('m') === 'full' || ['g', 'v', 'l', 'x', 'd'].some((k) => params.get(k)) ? 'full' : 'quick');
   // 질문 내용은 개인적인 글일 수 있어 주소에 넣지 않는다
   const [question, setQuestion] = useState('');
 
@@ -101,7 +104,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
       })()
     : [];
 
-  const urlState = { c: key, g: goal === 'explore' ? '' : goal, t: types.join(','), v: avoid.join(','), l: level === 'general' ? '' : level, x: extras.join(','), a: tgt === 'all' ? '' : tgt, d: useDomains ? '1' : '' };
+  const urlState = { c: key, g: goal === 'explore' ? '' : goal, t: types.join(','), v: avoid.join(','), l: level === 'general' ? '' : level, x: extras.join(','), a: tgt === 'all' ? '' : tgt, d: useDomains ? '1' : '', m: mode === 'full' ? 'full' : '' };
   // 선택이 바뀔 때마다 주소를 갱신한다 (새로고침·공유해도 같은 조건)
   const urlKey = JSON.stringify(urlState);
   useEffect(() => replaceParams('recipe', JSON.parse(urlKey)), [urlKey]);
@@ -131,20 +134,9 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
           : null;
   const loading = (!!key && st.kind === 'loading') || prof.kind === 'loading' || (!!parentNode && parentSt.kind === 'loading');
 
-  return (
-    <div className="recipe">
-      <p className="kicker use">USE · 나만의 정보 레시피</p>
-      <h1>원하는 정보를 얻기 위한 질문 설계하기</h1>
-      <p className="lead">
-        알고 싶은 것과 원하는 출처를 고르면, AI들이 <b>실제로 어떤 출처를 인용해 왔는지</b>에 맞춰 조건의 세기와 확인 방법이 달라지는 질문을 만들어 드려요. ChatGPT, Gemini, Claude 같은 대화형 AI에 붙여 넣어 쓰세요.
-      </p>
 
-      <div className="recipe-grid">
-        <form className="recipe-form" onSubmit={(e) => e.preventDefault()} aria-label="레시피 조건">
-          <fieldset className="step">
-            <legend>
-              <span className="step-no">1</span> 알고 싶은 것
-            </legend>
+  const questionBlock = (
+    <>
             <div className="field">
               <label className="field-label" htmlFor="rc-q">
                 무엇을 알고 싶으세요? <small>(주소에 저장하지 않아요)</small>
@@ -165,6 +157,123 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
                 </ul>
               </div>
             )}
+    </>
+  );
+  const complementBlock = (
+    <>
+            {complement.length > 0 && targetModel && (
+              <div className="complement">
+                <p>
+                  <b>{targetModel.name}</b>가 전체 관측에서 거의 인용하지 않았거나 다른 AI보다 꾸준히 적게 인용한 유형: {complement.map((t) => SOURCE_TYPE_INFO[t].label).join(', ')}
+                </p>
+                <button type="button" className="btn small" onClick={addComplement}>
+                  이 유형들을 더 원하는 출처로 넣기
+                </button>
+              </div>
+            )}
+    </>
+  );
+  const targetBlock = (
+            <div className="field">
+              <label className="field-label" htmlFor="rc-target">
+                붙여 넣을 AI
+              </label>
+              <select id="rc-target" value={tgt} onChange={(e) => setTarget(e.target.value)} disabled={!models.length}>
+                <option value="all">{profiles ? '정하지 않음 (대화형 AI 중 가장 드물게 인용한 곳 기준)' : '정하지 않음 (가장 드물게 인용한 AI 기준)'}</option>
+                {models.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                    {m.collection === 'serp' ? ' (검색형)' : ''}
+                  </option>
+                ))}
+              </select>
+              <small className="hint">{profiles && tgt === 'all' && '검색 결과에 붙는 검색형 AI는 프롬프트를 넣는 방식이 아니라 기준에서 뺐어요. '}GenRank.com이 측정한 모델·환경이에요. 여러분이 쓰는 앱과 모델이나 설정이 다를 수 있어요.</small>
+              {targetModel?.collection === 'serp' && (
+                <p className="notice">
+                  {targetModel.name}는 검색 결과 화면에 붙는 AI 요약이라, 긴 프롬프트를 넣는 방식이 아니에요. 이 AI의 관측은 "검색하면 어떤 출처가 주로 나오는지" 참고로 보시고, 프롬프트는 대화형 AI에 쓰세요.
+                </p>
+              )}
+            </div>
+  );
+  const quickForm = (
+    <form className="recipe-form" onSubmit={(e) => e.preventDefault()} aria-label="레시피 조건 (빠른 모드)">
+      <fieldset className="step">
+        <legend>
+          <span className="step-no">1</span> 알고 싶은 것
+        </legend>
+        {questionBlock}
+        {node && (
+          <p className="step-note">
+            근거로 쓸 분야: <b>{node.name}</b>{' '}
+            <button type="button" className="btn small ghost" onClick={() => setKey('')}>
+              분야 빼기
+            </button>
+          </p>
+        )}
+      </fieldset>
+      <fieldset className="step">
+        <legend>
+          <span className="step-no">2</span> 더 원하는 출처 <small>최대 {MAX_TYPES}개</small>
+        </legend>
+        {complementBlock}
+        <div className="options cols-2">
+          {SELECTABLE_TYPES.map((t) => {
+            const on = types.includes(t);
+            return (
+              <label key={t} className={`opt ${on ? 'on' : ''}`}>
+                <input type="checkbox" checked={on} disabled={!on && types.length >= MAX_TYPES} onChange={() => toggleType(t)} />
+                <span>
+                  <b>
+                    <i className="swatch" style={{ background: SOURCE_TYPE_INFO[t].color }} aria-hidden="true" />
+                    {SOURCE_TYPE_INFO[t].label}
+                  </b>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <fieldset className="step">
+        <legend>
+          <span className="step-no">3</span> 쓸 AI
+        </legend>
+        {targetBlock}
+      </fieldset>
+      <p className="step-note">
+        정보 목적, 줄이고 싶은 출처, 설명 수준 같은 조건은{' '}
+        <button type="button" className="btn small ghost" onClick={() => setMode('full')}>
+          자세히 모드
+        </button>
+        에서 고를 수 있어요.
+      </p>
+    </form>
+  );
+
+  return (
+    <div className="recipe">
+      <p className="kicker use">USE · 나만의 정보 레시피</p>
+      <h1>원하는 정보를 얻기 위한 질문 설계하기</h1>
+      <p className="lead">
+        알고 싶은 것과 원하는 출처를 고르면, AI들이 <b>실제로 어떤 출처를 인용해 왔는지</b>에 맞춰 조건의 세기와 확인 방법이 달라지는 질문을 만들어 드려요. ChatGPT, Gemini, Claude 같은 대화형 AI에 붙여 넣어 쓰세요.
+      </p>
+
+      <div className="mode-switch" role="group" aria-label="레시피 모드">
+        <button type="button" className={`btn small ${mode === 'quick' ? 'primary' : 'ghost'}`} aria-pressed={mode === 'quick'} onClick={() => setMode('quick')}>
+          빠른 모드 <small>3단계</small>
+        </button>
+        <button type="button" className={`btn small ${mode === 'full' ? 'primary' : 'ghost'}`} aria-pressed={mode === 'full'} onClick={() => setMode('full')}>
+          자세히 <small>모든 조건과 근거</small>
+        </button>
+      </div>
+
+      <div className="recipe-grid">
+        {mode === 'quick' ? quickForm : (
+        <form className="recipe-form" onSubmit={(e) => e.preventDefault()} aria-label="레시피 조건">
+          <fieldset className="step">
+            <legend>
+              <span className="step-no">1</span> 알고 싶은 것
+            </legend>
+            {questionBlock}
           </fieldset>
 
           <fieldset className="step">
@@ -203,16 +312,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
             <legend>
               <span className="step-no">4</span> 원하는 정보의 특성
             </legend>
-            {complement.length > 0 && targetModel && (
-              <div className="complement">
-                <p>
-                  <b>{targetModel.name}</b>가 전체 관측에서 거의 인용하지 않았거나 다른 AI보다 꾸준히 적게 인용한 유형: {complement.map((t) => SOURCE_TYPE_INFO[t].label).join(', ')}
-                </p>
-                <button type="button" className="btn small" onClick={addComplement}>
-                  이 유형들을 더 원하는 출처로 넣기
-                </button>
-              </div>
-            )}
+            {complementBlock}
             <p className="group-label">
               더 원하는 출처 <small>최대 {MAX_TYPES}개</small>
             </p>
@@ -280,26 +380,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
             <legend>
               <span className="step-no">5</span> 쓸 AI와 답변 방식
             </legend>
-            <div className="field">
-              <label className="field-label" htmlFor="rc-target">
-                붙여 넣을 AI
-              </label>
-              <select id="rc-target" value={tgt} onChange={(e) => setTarget(e.target.value)} disabled={!models.length}>
-                <option value="all">{profiles ? '정하지 않음 (대화형 AI 중 가장 드물게 인용한 곳 기준)' : '정하지 않음 (가장 드물게 인용한 AI 기준)'}</option>
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                    {m.collection === 'serp' ? ' (검색형)' : ''}
-                  </option>
-                ))}
-              </select>
-              <small className="hint">{profiles && tgt === 'all' && '검색 결과에 붙는 검색형 AI는 프롬프트를 넣는 방식이 아니라 기준에서 뺐어요. '}GenRank.com이 측정한 모델·환경이에요. 여러분이 쓰는 앱과 모델이나 설정이 다를 수 있어요.</small>
-              {targetModel?.collection === 'serp' && (
-                <p className="notice">
-                  {targetModel.name}는 검색 결과 화면에 붙는 AI 요약이라, 긴 프롬프트를 넣는 방식이 아니에요. 이 AI의 관측은 "검색하면 어떤 출처가 주로 나오는지" 참고로 보시고, 프롬프트는 대화형 AI에 쓰세요.
-                </p>
-              )}
-            </div>
+            {targetBlock}
             <p className="group-label">설명 수준</p>
             <div className="options cols-2">
               {EXPLAIN_LEVELS.map((l) => (
@@ -332,10 +413,11 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
             </div>
           </fieldset>
         </form>
+        )}
 
         <section className="recipe-result" aria-label="레시피 결과">
           <h2 id="res-h">
-            <span className="step-no">6</span> 생성된 질문 레시피 {provider.isDemo && <DemoTag />}
+            <span className="step-no">{mode === 'quick' ? 4 : 6}</span> 생성된 질문 레시피 {provider.isDemo && <DemoTag />}
           </h2>
           {loading ? (
             <Loading what="관측 근거를" />
@@ -386,6 +468,16 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
                 </>
               )}
 
+              {mode === 'quick' ? (
+                <p className="step-note">
+                  {recipe.conditions.some((c) => c.basis === 'data') ? `관측 데이터로 정한 조건이 ${recipe.conditions.filter((c) => c.basis === 'data').length}개 있어요. ` : '판단할 관측이 없어 고른 조건만 넣었어요. '}
+                  {!types.length && '원하는 출처를 고르면 그 AI의 관측에 맞춰 조건이 달라져요. '}
+                  <button type="button" className="btn small ghost" onClick={() => setMode('full')}>
+                    근거와 세부 조건 보기
+                  </button>
+                </p>
+              ) : (
+                <>
               <h3 className="res-h3">데이터 충분도</h3>
               <ul className="levels" aria-label="근거 단계별 자료">
                 {recipe.levels.map((l) => (
@@ -425,7 +517,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
                         </header>
                         {e.rate ? (
                           <p className="ev-stat">
-                            {LEVEL_LABEL[e.level]}({e.levelName}) · {tgt === 'all' ? `가장 적게 인용한 ${e.basisAi}` : e.basisAi}의 답변 중 <b>{pct(e.rate.p)}</b>에 등장{' '}
+                            {levelText(e.level, e.levelName)} · {tgt === 'all' ? `가장 적게 인용한 ${e.basisAi}` : e.basisAi}의 답변 중 <b>{pct(e.rate.p)}</b>에 등장{' '}
                             <small>
                               (90% 범위 {rangeText(e.rate)}, 답변 {e.rate.n.toLocaleString()}개)
                             </small>
@@ -513,6 +605,8 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
                   );
                 })}
               </details>
+                </>
+              )}
 
               <section className="crosscheck" aria-labelledby="cc-h">
                 <h3 id="cc-h" className="res-h3">
