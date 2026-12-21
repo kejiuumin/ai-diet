@@ -1,0 +1,177 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function openMenuIfMobile(page: Page, isMobile: boolean) {
+  if (isMobile) await page.getByRole('button', { name: '메뉴' }).click();
+}
+
+test('DISCOVER 흐름: 홈 → 분야 탐색 → 분야 식단 → 출처 탐험', async ({ page }) => {
+  await page.goto('#/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('무엇을 먹고 있을까');
+  await expect(page.getByRole('note').first()).toContainText('DEMO');
+  await page.getByRole('link', { name: /분야 탐색/ }).first().click();
+  await expect(page).toHaveURL(/#\/explore/);
+
+  // 대분류 고르기 → 카드 → 분야 식단
+  await page.getByRole('button', { name: /장소/ }).click();
+  await page.getByRole('link', { name: /카페 \(예시\).*제한적|카페 \(예시\).*충분/ }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('카페 (예시)의 AI 정보 식단');
+  await expect(page.getByRole('heading', { name: '이 분야를 읽는 법' })).toBeVisible();
+  await expect(page.getByRole('table', { name: /AI별 출처 유형 등장률|출처 유형별로/ })).toBeVisible();
+  await expect(page.locator('.nlabel')).toHaveCount(6);
+
+  // 표에서 유형을 누르면 AI별 비교 그림이 그 유형으로 바뀐다
+  await page.getByRole('button', { name: '공공', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /공공 등장률: AI별 비교/ })).toBeVisible();
+  await expect(page.locator('.dots li')).toHaveCount(6);
+
+  // 출처 탐험: DEMO 도메인은 .example, 이동 링크 없음
+  await page.getByRole('link', { name: '출처 탐험에서 모두 보기' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('실제로 인용한 사이트');
+  await expect(page.getByText(/상위 50개까지만/)).toBeVisible();
+  const rows = page.locator('.dtable tbody tr');
+  await expect(rows.first()).toContainText('.example');
+  await page.getByLabel('출처 유형').selectOption('directory');
+  for (const t of await page.locator('.dtable tbody .tcell-type').allTextContents()) expect(t).toContain('지도·목록');
+  await page.getByLabel('도메인 검색').fill('zzz-없음');
+  await expect(page.getByText('조건에 맞는 도메인이 없어요.')).toBeVisible();
+  await page.getByRole('button', { name: '조건 지우기' }).click();
+  await expect(rows.first()).toBeVisible();
+});
+
+test('공유 카드: 키보드로 열고, PNG 저장, Esc로 닫으면 초점 복귀', async ({ page }) => {
+  await page.goto('#/c/demo-places-cafe');
+  const open = page.getByRole('button', { name: '공유 카드' });
+  await open.focus();
+  await page.keyboard.press('Enter');
+  const dlg = page.getByRole('dialog', { name: '공유 카드' });
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText('2026-12-20 주 (DEMO)');
+  await expect(dlg).toContainText('AI별 답변');
+  await expect(page.locator(':focus')).toHaveText('PNG로 저장');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true);
+  const [dl] = await Promise.all([page.waitForEvent('download'), dlg.getByRole('button', { name: 'PNG로 저장' }).click()]);
+  expect(dl.suggestedFilename()).toMatch(/\.png$/);
+  await page.keyboard.press('Escape');
+  await expect(dlg).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
+
+test('USE 흐름: 정보 레시피를 만들고 복사, 주소로 조건 복원', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('#/recipe');
+  await expect(page.getByText('분야를 고르면')).toBeVisible();
+
+  await page.getByLabel('분야 선택').selectOption('demo-places-cafe');
+  await expect(page.getByRole('radio', { name: /장소 탐색/ })).toBeChecked(); // 분야에 맞춰 자동 선택
+  await page.getByRole('checkbox', { name: /공공/ }).check();
+  await page.getByRole('checkbox', { name: /커뮤니티/ }).check();
+  await page.getByRole('radio', { name: '상세한 설명' }).check();
+  await page.getByRole('checkbox', { name: /논문·연구 자료/ }).check();
+
+  const result = page.getByRole('region', { name: /레시피 결과/ });
+  await expect(result.getByRole('article', { name: '공공 관측 근거' })).toBeVisible();
+  await expect(result.getByRole('article', { name: '커뮤니티 관측 근거' })).toBeVisible();
+  const prompt = result.getByLabel('생성된 프롬프트');
+  await expect(prompt).toContainText('존재하지 않는 출처');
+  await expect(prompt).toContainText('논문');
+  await expect(prompt).toContainText('판단 근거와 비교 기준');
+
+  await page.getByLabel(/궁금한 내용/).fill('조용한 카페 추천해 줘');
+  await expect(prompt).toContainText('조용한 카페 추천해 줘');
+  await result.getByRole('button', { name: '프롬프트 복사' }).click();
+  await expect(result.getByText('복사했어요').first()).toBeVisible();
+  // Windows 클립보드는 줄바꿈을 \r\n으로 바꾼다
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toBe(await prompt.textContent());
+
+  // 질문 내용은 주소에 남기지 않고, 나머지 조건은 주소로 복원된다
+  expect(page.url()).toContain('c=demo-places-cafe');
+  expect(page.url()).not.toContain(encodeURIComponent('조용한'));
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: /공공/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: '상세한 설명' })).toBeChecked();
+  await expect(page.getByLabel(/궁금한 내용/)).toHaveValue('');
+});
+
+test('레시피: 같은 선택이라도 분야 관측이 다르면 조건이 달라진다', async ({ page }) => {
+  const shapeOf = async (key: string) => {
+    await page.goto(`#/recipe?c=${key}&t=public,community,media`);
+    const items = page.locator('.why li');
+    await expect(page.getByLabel('생성된 프롬프트')).toBeVisible();
+    await page.locator('.why summary').click();
+    const tags = await items.evaluateAll((els) => els.map((e) => `${e.querySelector('.basis-tag')?.textContent}:${e.querySelector('b')?.textContent?.replace(/공공|커뮤니티|언론/g, 'T')}`));
+    return tags.sort().join('\n');
+  };
+  const a = await shapeOf('demo-places-cafe');
+  const b = await shapeOf('demo-services-delivery');
+  expect(a).not.toBe(b);
+});
+
+test('레시피: 표본 부족·데이터 없음이면 관측을 근거로 쓰지 않는다', async ({ page }) => {
+  await page.goto('#/recipe?c=demo-content-drama&t=social');
+  await expect(page.getByRole('article', { name: 'SNS·영상 관측 근거' })).toContainText('표본 부족');
+  await expect(page.locator('.warnings')).toContainText('판단하기 어려워요');
+  await page.goto('#/recipe?c=demo-food-coffee-capsule&t=shopping');
+  await expect(page.getByText('이 분야는 관측 데이터가 없어요.').first()).toBeVisible();
+  await expect(page.locator('.why summary')).toContainText('0개는 관측 데이터 반영');
+});
+
+test('상태 화면: 오류·누락·부족·불일치·없음', async ({ page }) => {
+  await page.goto('#/c/demo-case-broken');
+  await expect(page.getByRole('alert')).toContainText('보여 줄 수 없습니다');
+  await page.goto('#/c/demo-case-error');
+  await expect(page.getByRole('alert')).toContainText('불러오지 못했습니다');
+  await page.goto('#/c/demo-case-sparse');
+  await expect(page.locator('.readings')).toContainText('판단하지 않아요');
+  await page.goto('#/c/demo-case-mismatch');
+  await expect(page.locator('.dots')).toHaveCount(0);
+  await expect(page.getByText('분석 기간이 달라 나란히 비교하지 않아요')).toBeVisible();
+  await page.goto('#/c/demo-case-edge');
+  await expect(page.locator('.nlabel.empty')).toHaveCount(2);
+  await expect(page.getByRole('note').filter({ hasText: '주의할 점' })).toContainText('자료 없음');
+  await page.goto('#/c/demo-case-partial');
+  await expect(page.getByText('도메인 목록이 없습니다')).toBeVisible();
+  await page.goto('#/c/demo-food-coffee-capsule');
+  await expect(page.getByText('아직 관측 데이터가 없어요')).toBeVisible();
+  await page.goto('#/c/nope');
+  await expect(page.getByText('없는 분야입니다.')).toBeVisible();
+});
+
+test('분야 탐색: 검색과 표본 수준 거르기', async ({ page }) => {
+  await page.goto('#/explore');
+  await page.getByLabel('분야 검색').fill('커피');
+  await expect(page.getByRole('heading', { name: /검색 결과 3개/ })).toBeVisible();
+  await page.getByRole('button', { name: '조건 지우기' }).click();
+  await page.getByRole('button', { name: /데이터 없음/ }).click();
+  const cards = page.locator('.ccard');
+  await expect(cards).toHaveCount(2);
+  for (const t of await cards.allTextContents()) expect(t).toContain('관측 데이터 없음');
+});
+
+test('메뉴: DISCOVER와 USE로 나뉘고, 휴대폰에서는 메뉴 버튼으로 연다', async ({ page, isMobile }) => {
+  await page.goto('#/');
+  const nav = page.locator('#site-nav');
+  if (isMobile) {
+    await expect(nav.getByRole('link', { name: '정보 레시피 만들기' })).toBeHidden();
+    await expect(page.getByRole('button', { name: '메뉴' })).toHaveAttribute('aria-expanded', 'false');
+  }
+  await openMenuIfMobile(page, isMobile);
+  if (isMobile) await expect(page.getByRole('button', { name: '메뉴' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav.getByRole('group', { name: /DISCOVER/ })).toHaveCount(1);
+  await expect(nav.getByRole('group', { name: /USE/ })).toHaveCount(1);
+  await nav.getByRole('link', { name: '정보 레시피 만들기' }).click();
+  await expect(page).toHaveURL(/#\/recipe/);
+  // 휴대폰에서는 이동 뒤 메뉴가 닫혀 링크가 접근성 트리에서 빠지므로 선택자로 확인한다
+  await expect(nav.locator('a.nav-cta')).toHaveAttribute('aria-current', 'page');
+  if (isMobile) await expect(page.getByRole('button', { name: '메뉴' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('키보드: 본문 바로가기와 분석 방법 차례', async ({ page }) => {
+  await page.goto('#/method');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: '본문으로 건너뛰기' })).toBeFocused();
+  await page.getByRole('link', { name: '레시피 판정' }).click();
+  await expect(page.locator('#m-recipe')).toBeFocused();
+  expect(page.url()).toContain('#/method');
+});

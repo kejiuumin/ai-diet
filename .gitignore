@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 비밀 값은 절대 커밋하지 않는다
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+data-cache/
+
+# 테스트 결과물
+test-report/
+test-results/
+
+# 브라우저 테스트 결과
+test-results/
+playwright-report/
+
+# API 수집 원본 (공개 저장소에 올리지 않음)
+collect/raw/

@@ -1,0 +1,310 @@
+import { useCallback, useEffect, useState } from 'react';
+import { provider } from '../data/provider';
+import type { CategoryNode } from '../data/model';
+import { SOURCE_TYPE_INFO, SOURCE_TYPES, type SourceType } from '../domain/sourceTypes';
+import { categoryLevel, rate, tierOf } from '../domain/stats';
+import { readDiet } from '../domain/insights';
+import { PresenceTable } from '../components/PresenceTable';
+import { RateDots } from '../components/RateDots';
+import { NutritionLabel } from '../components/NutritionLabel';
+import { CompositionBars } from '../components/CompositionBars';
+import { ShareCard } from '../components/ShareCard';
+import { Dialog } from '../components/Dialog';
+import { LevelBadge, DemoTag } from '../components/Badges';
+import { ErrorState, Loading, Empty } from '../components/States';
+import { drawShareCard, savePng } from '../components/shareCanvas';
+import { rememberCategory, useDiet } from '../hooks/useDiet';
+
+export default function CategoryView({ categoryKey, categories }: { categoryKey: string; categories: CategoryNode[] }) {
+  const st = useDiet(categoryKey);
+  const [type, setType] = useState<SourceType>('portal');
+  const [share, setShare] = useState(false);
+  const [saving, setSaving] = useState<'idle' | 'busy' | 'done' | 'fail'>('idle');
+  const closeShare = useCallback(() => setShare(false), []);
+  const node = categories.find((c) => c.key === categoryKey);
+  useEffect(() => {
+    if (st.kind === 'ok') rememberCategory(categoryKey);
+  }, [st.kind, categoryKey]);
+
+  if (st.kind === 'loading' || st.kind === 'idle') return <Loading what="분야 식단을" />;
+  if (st.kind === 'error') return <ErrorState title="자료를 불러오지 못했습니다">{<p>네트워크 문제일 수 있어요. 잠시 뒤 다시 열어 주세요.</p>}</ErrorState>;
+  if (st.kind === 'none')
+    return node ? (
+      <div className="catview">
+        <Crumbs node={node} categories={categories} />
+        <h1>{node.name}</h1>
+        <LevelBadge level="none" />
+        <Empty title="이 분야는 아직 관측 데이터가 없어요.">
+          <p>데이터를 수집하면 이곳에 AI별 정보 식단이 나와요. 지금은 선택한 조건만으로 정보 레시피를 만들 수 있어요.</p>
+          <div className="state-actions">
+            <a className="btn" href={`#/recipe?c=${encodeURIComponent(node.key)}`}>
+              조건만으로 레시피 만들기
+            </a>
+            <a className="btn ghost" href="#/explore">
+              다른 분야 고르기
+            </a>
+          </div>
+        </Empty>
+        <Kids node={node} categories={categories} />
+      </div>
+    ) : (
+      <Empty title="없는 분야입니다.">
+        <a className="btn" href="#/explore">
+          분야 다시 고르기
+        </a>
+      </Empty>
+    );
+  if (st.kind === 'fatal')
+    return (
+      <ErrorState title="이 분야의 자료를 보여 줄 수 없습니다">
+        <p>자료 검사에서 문제가 발견되어, 잘못된 숫자를 보여 주지 않도록 화면을 멈췄습니다.</p>
+        <ul>
+          {st.result.issues.map((i, n) => (
+            <li key={n}>{i.message}</li>
+          ))}
+        </ul>
+      </ErrorState>
+    );
+
+  const c = st.result;
+  const { diet, ais, issues, comparable } = c;
+  const cat = node ?? diet.category;
+  const okAis = ais.filter((a) => a.status === 'ok');
+  const counts = okAis.map((a) => a.obs.answers);
+  const level = categoryLevel(okAis.length ? { min: Math.min(...counts), max: Math.max(...counts), models: okAis.length } : null);
+  const readings = readDiet(c);
+  const warns = issues;
+  const dotRows = okAis.map((a) => {
+    const v = a.presence[type];
+    const r = v === null ? null : rate(v, a.obs.answers);
+    return { id: a.obs.model.id, name: a.obs.model.name, rate: r, tier: tierOf(r) };
+  });
+  const topDomains = c.domains.slice(0, 5);
+
+  const save = async () => {
+    setSaving('busy');
+    try {
+      await savePng(await drawShareCard(c, provider.isDemo), `ai-diet-${cat.name}`);
+      setSaving('done');
+    } catch {
+      setSaving('fail');
+    }
+  };
+
+  return (
+    <div className="catview">
+      <Crumbs node={cat} categories={categories} />
+      <div className="cat-head">
+        <div>
+          <p className="kicker">DISCOVER · 분야별 AI 식단</p>
+          <h1>{cat.name}의 AI 정보 식단</h1>
+        </div>
+        <div className="cat-actions">
+          <button className="btn" onClick={() => setShare(true)}>
+            공유 카드
+          </button>
+          <a className="btn primary" href={`#/recipe?c=${encodeURIComponent(cat.key)}`}>
+            이 분야로 레시피 만들기
+          </a>
+        </div>
+      </div>
+      <dl className="basis">
+        <div>
+          <dt>표본 수준</dt>
+          <dd>
+            <LevelBadge level={level} title />
+          </dd>
+        </div>
+        <div>
+          <dt>관측 기간</dt>
+          <dd>{diet.period}</dd>
+        </div>
+        <div>
+          <dt>측정 질문</dt>
+          <dd>{cat.questions != null ? `${cat.questions}개` : '–'}</dd>
+        </div>
+        <div>
+          <dt>AI별 답변</dt>
+          <dd>{counts.length ? `${Math.min(...counts)}~${Math.max(...counts)}개 (AI ${okAis.length}곳)` : '–'}</dd>
+        </div>
+        <div>
+          <dt>지표</dt>
+          <dd>등장률{c.hasComposition ? ' · 구성비 · 편식 지수' : ''}</dd>
+        </div>
+        <div>
+          <dt>분류</dt>
+          <dd>GenRank.com 공식 9분류{diet.corrections ? ` · 보정 ${diet.corrections}건` : ''}</dd>
+        </div>
+      </dl>
+
+      {readings.length > 0 && (
+        <section className="readings-box" aria-labelledby="read-h">
+          <h2 id="read-h">
+            이 분야를 읽는 법 {provider.isDemo && <DemoTag />}
+          </h2>
+          <ul className="readings">
+            {readings.map((r, i) => (
+              <li key={i} className={`rd-${r.kind}`}>
+                {r.text}
+              </li>
+            ))}
+          </ul>
+          <p className="fine">지난 관측의 기록이에요. AI의 품질이나 정확성을 뜻하지 않고, 앞으로의 답변을 보장하지 않아요.</p>
+        </section>
+      )}
+
+      {warns.length > 0 && (
+        <div className="notice" role="note">
+          <b>자료를 읽을 때 주의할 점</b>
+          <ul>
+            {warns.map((i, n) => (
+              <li key={n}>{i.message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <section className="panel" aria-labelledby="pres-h">
+        <div className="panel-head">
+          <h2 id="pres-h">출처 유형별 등장률</h2>
+          <a className="more" href="#/method">
+            등장률이란?
+          </a>
+        </div>
+        <PresenceTable ais={ais} selected={type} onSelect={setType} />
+      </section>
+
+      <section className="panel" aria-labelledby="dots-h">
+        <div className="panel-head">
+          <h2 id="dots-h">
+            <i className="swatch" style={{ background: SOURCE_TYPE_INFO[type].color }} aria-hidden="true" />
+            {SOURCE_TYPE_INFO[type].label} 등장률: AI별 비교
+          </h2>
+          <label className="inline-select">
+            <span>유형</span>
+            <select value={type} onChange={(e) => setType(e.target.value as SourceType)}>
+              {SOURCE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {SOURCE_TYPE_INFO[t].label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {comparable ? (
+          <>
+            <RateDots rows={dotRows} color={SOURCE_TYPE_INFO[type].color} caption={`${cat.name} 분야에서 ${SOURCE_TYPE_INFO[type].label} 출처의 AI별 등장률과 90% 범위`} />
+            <p className="fine">점은 관측값, 선은 90% 범위예요. 범위가 겹치는 AI끼리는 차이가 있다고 말하지 않아요. AI 순서는 고정이며 순위가 아니에요.</p>
+          </>
+        ) : (
+          <p className="notice">
+            {okAis.length < 2 ? '보여 줄 수 있는 AI가 한 곳뿐이라 나란히 비교하지 않아요.' : 'AI마다 분석 기간이 달라 나란히 비교하지 않아요.'} 위 표와 아래 성분표를 AI별로 따로 읽어 주세요.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="labels-h">
+        <h2 id="labels-h" className="sec-title">
+          AI별 정보 영양 성분표
+        </h2>
+        <div className="labels">
+          {ais.map((a) => (
+            <NutritionLabel key={a.obs.model.id} ai={a} />
+          ))}
+        </div>
+      </section>
+
+      <section className="panel" aria-labelledby="comp-h">
+        <h2 id="comp-h">구성비와 편식 지수</h2>
+        {c.hasComposition ? (
+          <>
+            <p className="fine">구성비: 이 분야에서 관측된 전체 인용 중 각 유형이 차지한 비율(합 100%). 질문 단위 데이터가 있는 분야에만 제공해요.</p>
+            <CompositionBars ais={ais} />
+          </>
+        ) : (
+          <p className="fine">이 분야는 질문 단위 데이터가 없어 구성비와 편식 지수를 제공하지 않아요. 등장률만으로는 구성비를 계산할 수 없어요.</p>
+        )}
+      </section>
+
+      <section className="panel" aria-labelledby="dom-h">
+        <div className="panel-head">
+          <h2 id="dom-h">많이 인용된 사이트</h2>
+          <a className="btn small" href={`#/c/${encodeURIComponent(cat.key)}/sources`}>
+            출처 탐험에서 모두 보기
+          </a>
+        </div>
+        {topDomains.length ? (
+          <ol className="dom-mini">
+            {topDomains.map((d) => (
+              <li key={d.domain}>
+                <b>{d.domain}</b>
+                <span>
+                  {SOURCE_TYPE_INFO[d.type].label} · 답변 {d.answers}개 · AI {Object.values(d.byModel).filter((v) => v > 0).length}곳
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="fine">이 분야의 도메인 목록이 없어요.</p>
+        )}
+      </section>
+
+      <Kids node={cat} categories={categories} />
+
+      {share && (
+        <Dialog label="공유 카드" onClose={closeShare}>
+          <ShareCard checked={c} demo={provider.isDemo} />
+          <div className="modal-actions">
+            <button className="btn primary" onClick={save} disabled={saving === 'busy'} data-autofocus>
+              {saving === 'busy' ? '만드는 중…' : 'PNG로 저장'}
+            </button>
+            <button className="btn" onClick={closeShare}>
+              닫기
+            </button>
+            <span className="fine" role="status">
+              {saving === 'done' ? '이미지를 저장했어요' : saving === 'fail' ? '이미지를 만들지 못했어요' : ''}
+            </span>
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function Crumbs({ node, categories }: { node: CategoryNode; categories: CategoryNode[] }) {
+  const parents: CategoryNode[] = [];
+  for (let p = categories.find((x) => x.key === node.parent); p; p = categories.find((x) => x.key === p!.parent)) parents.unshift(p);
+  return (
+    <nav className="crumbs" aria-label="분야 경로">
+      <a href="#/explore">분야 탐색</a>
+      {parents.map((p) => (
+        <span key={p.key}>
+          {' › '}
+          <a href={`#/c/${encodeURIComponent(p.key)}`}>{p.name}</a>
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+function Kids({ node, categories }: { node: CategoryNode; categories: CategoryNode[] }) {
+  const kids = categories.filter((x) => x.parent === node.key);
+  if (!kids.length) return null;
+  return (
+    <section aria-labelledby="kids-h">
+      <h2 id="kids-h" className="sec-title">
+        하위 분야
+      </h2>
+      <ul className="kids">
+        {kids.map((k) => (
+          <li key={k.key}>
+            <a href={`#/c/${encodeURIComponent(k.key)}`}>
+              <b>{k.name}</b>
+              <LevelBadge level={categoryLevel(k.sample)} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
