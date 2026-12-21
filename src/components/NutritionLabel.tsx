@@ -3,7 +3,7 @@ import { SOURCE_TYPE_INFO, SOURCE_TYPES } from '../domain/sourceTypes';
 import { rate } from '../domain/stats';
 import { LevelBadge } from './Badges';
 import { IndexValue } from './IndexValue';
-import { pct } from './format';
+import { isSmall, share } from './format';
 
 const EMPTY = {
   'no-answers': '이 분야에서 답한 기록이 없습니다.',
@@ -68,7 +68,7 @@ export function NutritionLabel({ ai }: { ai: CheckedAi }) {
                         <span className="nl-bar" aria-hidden="true">
                           <i style={{ width: `${r.p * 100}%`, background: SOURCE_TYPE_INFO[t].color }} />
                         </span>
-                        <b>{pct(r.p)}</b>
+                        <b>{share(r.k, r.n)}</b>
                       </>
                     ) : (
                       <b>자료 없음</b>
@@ -83,7 +83,7 @@ export function NutritionLabel({ ai }: { ai: CheckedAi }) {
         <p className="nl-empty">{EMPTY[status]}</p>
       )}
       <footer>
-        등장률: 답변 중 그 유형이 1번 이상 나온 비율(합 ≠ 100%) · {period} · GenRank.com 공식 9분류
+        {ai.status === 'ok' && isSmall(ai.obs.answers) ? '답변 30개 미만이라 "나온 답변 수/전체 답변 수"로 적어요' : '등장률: 답변 중 그 유형이 1번 이상 나온 비율(합 ≠ 100%)'} · {period} · GenRank.com 공식 9분류
       </footer>
     </article>
   );

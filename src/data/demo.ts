@@ -251,4 +251,5 @@ export const demoProvider: DataProvider = {
     const spec = SPECS.find((s) => s.key === key);
     return spec ? demoDiet(spec) : null;
   },
+  loadProfiles: async () => null,
 };

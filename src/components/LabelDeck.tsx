@@ -9,7 +9,7 @@ import { SOURCE_TYPE_INFO } from '../domain/sourceTypes';
 import { useMedia } from '../hooks/useMedia';
 import { LevelBadge } from './Badges';
 import { NutritionLabel } from './NutritionLabel';
-import { pct } from './format';
+import { share } from './format';
 import { NARROW, labelSummary } from './labelSummary';
 
 export function LabelDeck({ ais }: { ais: CheckedAi[] }) {
@@ -61,7 +61,7 @@ export function LabelDeck({ ais }: { ais: CheckedAi[] }) {
                       {top.map((x) => (
                         <span key={x.type}>
                           <i style={{ background: SOURCE_TYPE_INFO[x.type].color }} aria-hidden="true" />
-                          {SOURCE_TYPE_INFO[x.type].label} <b>{pct(x.p)}</b>
+                          {SOURCE_TYPE_INFO[x.type].label} <b>{share(x.k, x.n)}</b>
                         </span>
                       ))}
                     </span>

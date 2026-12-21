@@ -73,14 +73,14 @@ test('검증 결과: 표시에서 뺀 자료와 주의할 점을 종류별로 �
   await expect(caution).toContainText('AI 표본');
 });
 
-test('레시피: 조건 근거를 관측·사용자·목적·기본으로 나눠 보여 준다', async ({ page }) => {
-  await page.goto('#/recipe?c=demo-places-cafe&t=public,community&x=paper');
+test('레시피: 조건 근거를 관측·사용자·목적·분야 특성·기본으로 나눠 보여 준다', async ({ page }) => {
+  await page.goto('#/recipe?c=demo-places-cafe&t=public,community&x=paper&g=research');
   await page.locator('.why summary').click();
-  const groups = page.locator('.why-group');
-  await expect(groups).toHaveCount(4);
-  await expect(page.getByRole('region', { name: '관측 데이터' })).toContainText('근거: GenRank.com 관측 · 카페 (예시) · 2026-12-20 주 (DEMO)');
+  await expect(page.locator('.why-group')).toHaveCount(5);
+  await expect(page.getByRole('region', { name: '관측 데이터' })).toContainText('근거: GenRank.com 관측 · 공공 — 이 분야(카페 (예시)) · 2026-12-20 주 (DEMO)');
   await expect(page.getByRole('region', { name: '사용자 선택' })).toContainText('관측할 수 없는 조건');
-  await expect(page.getByRole('region', { name: '정보 목적' })).toContainText('장소 탐색');
+  await expect(page.getByRole('region', { name: '정보 목적' })).toContainText('학술·연구');
+  await expect(page.getByRole('region', { name: '분야 특성' })).toContainText('장소 탐색');
   await expect(page.locator('.disclaimer')).toContainText('아직 검증하지 않았어요');
 });
 

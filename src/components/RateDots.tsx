@@ -1,6 +1,6 @@
 import type { Rate, Tier } from '../domain/stats';
 import { TierBadge } from './Badges';
-import { pct, rangeText } from './format';
+import { pct, rangeText, share } from './format';
 
 export interface DotRow {
   id: string;
@@ -29,7 +29,7 @@ export function RateDots({ rows, color, caption }: { rows: DotRow[]; color: stri
             <span className="dots-name">{r.name}</span>
             <span className="dots-track" aria-hidden="true">
               <i className="dots-mid" />
-              {r.rate && (
+              {r.rate && r.tier !== 'insufficient' && (
                 <>
                   <i className="dots-ci" style={{ left: `${r.rate.low * 100}%`, width: `${Math.max(0.6, (r.rate.high - r.rate.low) * 100)}%`, background: color }} />
                   <i className="dots-pt" style={{ left: `${r.rate.p * 100}%`, borderColor: color }} />
@@ -37,7 +37,12 @@ export function RateDots({ rows, color, caption }: { rows: DotRow[]; color: stri
               )}
             </span>
             <span className="dots-val">
-              {r.rate ? (
+              {r.rate && r.tier === 'insufficient' ? (
+                <>
+                  <b>{share(r.rate.k, r.rate.n)}</b>
+                  <small>답변이 적어 범위를 그리지 않아요</small>
+                </>
+              ) : r.rate ? (
                 <>
                   <b>{pct(r.rate.p)}</b>
                   <small>

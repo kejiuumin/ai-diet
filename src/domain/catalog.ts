@@ -115,3 +115,41 @@ export function descendants(cat: Catalog, key: string): CatalogEntry[] {
   }
   return out;
 }
+
+/**
+ * 자유 문장(알고 싶은 것)에서 관련 분야 후보를 찾는다. AI를 부르지 않고 이름 일치만 본다.
+ * - 문장 안에 분야 이름이 통째로 들어 있으면 가장 강하게 (긴 이름일수록 구체적이라 앞에)
+ * - 아니면 문장의 낱말(2글자 이상)이 분야 이름에 들어 있는 개수로
+ * 맞는 분야가 없으면 빈 목록: 억지로 끼워 맞추지 않는다.
+ */
+export function suggestCategories(cat: Catalog, text: string, limit = 5): CatalogEntry[] {
+  const nText = normalize(text);
+  if (nText.length < 2) return [];
+  const words = text
+    .split(/[\s,.!?·/()"'“”]+/)
+    .map((w) => normalize(w.replace(/(은|는|이|가|을|를|의|에|에서|로|으로|과|와|도|만|요|해|줘|해줘|하고|싶어요|싶어)$/u, '')))
+    .filter((w) => w.length >= 2);
+  const scored: { e: CatalogEntry; s: number }[] = [];
+  for (const e of cat.entries) {
+    if (e.nName.length < 2) continue;
+    let s = 0;
+    if (nText.includes(e.nName)) s = 100 + e.nName.length;
+    else for (const w of words) if (e.nName.includes(w)) s += w.length;
+    if (s > 0) scored.push({ e, s });
+  }
+  return scored
+    .sort((a, b) => b.s - a.s || b.e.node.level - a.e.node.level)
+    .slice(0, limit)
+    .map((x) => x.e);
+}
+
+/** 모든 AI의 답변이 등급 기준 이상인 가장 가까운 상위 분야 (실데이터의 graded 표시 기준) */
+export function nearestGraded(node: CategoryNode, categories: CategoryNode[]): CategoryNode | null {
+  const byKey = new Map(categories.map((c) => [c.key, c]));
+  let cur = node.parent ? byKey.get(node.parent) : undefined;
+  for (let i = 0; cur && i < 5; i++) {
+    if (cur.graded) return cur;
+    cur = cur.parent ? byKey.get(cur.parent) : undefined;
+  }
+  return null;
+}

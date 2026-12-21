@@ -10,7 +10,7 @@ const CSP = [
   "img-src 'self' data: blob:",
   "connect-src 'self'",
   "object-src 'none'",
-  "base-uri 'none'",
+  "base-uri 'self'", // 분야별 정적 페이지(c/키/)가 <base>로 사이트 뿌리를 가리킨다
   "form-action 'none'",
   'upgrade-insecure-requests',
 ].join('; ');
@@ -22,7 +22,12 @@ const csp = (): Plugin => ({
 });
 
 // GitHub Pages(/저장소이름/ 아래)에서도 그대로 열리도록 상대 경로로 빌드
-export default defineConfig({
+// 데이터: 기본은 실데이터(public/data). `--mode demo` 빌드만 DEMO 데이터를 쓴다 (브라우저 테스트용)
+// 배포 주소 (검색엔진용 기준 주소·사이트맵). 다른 곳에 배포하면 SITE_URL 환경 변수로 바꾼다
+export const SITE_URL = process.env.SITE_URL ?? 'https://kejiuumin.github.io/ai-diet/';
+
+export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [react(), csp()],
-});
+  define: { 'import.meta.env.VITE_DATA': JSON.stringify(mode === 'demo' ? 'demo' : 'real'), 'import.meta.env.VITE_SITE_URL': JSON.stringify(SITE_URL) },
+}));

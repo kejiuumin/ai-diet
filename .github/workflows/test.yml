@@ -32,14 +32,20 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm test
-      - name: Build
+      - name: Build (실데이터)
         run: npm run build
+      - name: Build (DEMO, 브라우저 테스트용)
+        run: npm run build:demo
       - name: Install browser (Chromium)
         run: npx playwright install --with-deps chromium
       - name: Browser tests (PC 1366px · 휴대폰 360px · 접근성)
         run: npx playwright test
         env:
           # CI에서는 설치된 Chrome 대신 Playwright가 받은 Chromium을 쓴다
+          PW_CHANNEL: ''
+      - name: Browser tests (실데이터 빌드)
+        run: npm run e2e:real
+        env:
           PW_CHANNEL: ''
       - name: Keep test report on failure
         if: failure()

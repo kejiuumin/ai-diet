@@ -1,0 +1,24 @@
+regional examples [
+  [ 'services', 1, 970, 3573 ],
+  [ 'places', 1, 74, 38 ],
+  [ 'services-travel', 2, 39, 46 ],
+  [ 'services-professional', 2, 60, 75 ],
+  [ 'services-home', 2, 95, 216 ]
+]
+regional>0 & not analyzable 0 questions==0 categories 61 questions==0 & regional>0 0
+Naver AI Briefing portal: 리프 분야 중 더 높음 478 / 더 낮음 14 / 같음 6
+Gemini 3.5 Flash-Lite social: 리프 분야 중 더 높음 389 / 더 낮음 77 / 같음 32
+Google AI Overviews social: 리프 분야 중 더 높음 402 / 더 낮음 59 / 같음 36
+Google AI Overviews community: 리프 분야 중 더 높음 325 / 더 낮음 128 / 같음 44
+Naver AI Tab shopping: 리프 분야 중 더 높음 178 / 더 낮음 50 / 같음 270
+Claude Haiku 5.5 media: 리프 분야 중 더 높음 246 / 더 낮음 177 / 같음 75
+GPT-6 Luna public: 리프 분야 중 더 높음 229 / 더 낮음 69 / 같음 200
+GPT-6 Luna community: 리프 분야 중 더 높음 3 / 더 낮음 455 / 같음 40
+Naver AI Briefing social: 리프 분야 중 더 높음 3 / 더 낮음 463 / 같음 32
+Naver AI Tab social: 리프 분야 중 더 높음 4 / 더 낮음 462 / 같음 32
+level 1 AI×type cells with n>=30: 432 { 'near-zero': 96, low: 117, uncertain: 112, high: 88, moderate: 19 }
+level 2 AI×type cells with n>=30: 1782 { low: 658, uncertain: 510, high: 340, 'near-zero': 270, moderate: 4 }
+leaf category×type all-AI zero 982 / 4482
+weeks since 2026-12-06 per category { '1': 6, '2': 18, '3': 537 }
+stale activities-fitness openai/gpt-6-luna,serpapi/naver-ai-overview,anthropic/claude-haiku-5.5,google/gemini-3.5-flash-lite,serpapi/google-ai-overview,serpapi/naver-ai-mode,google/gemini-3.6-flash,serpapi/bing-copilot,serpapi/google-ai-mode
+stale activities-wellness openai/gpt-6-luna,serpapi/naver-ai-overview,anthropic/claude-haiku-5.5,google/gemini-3.5-flash-lite,serpapi/google-ai-overview,serpapi/naver-ai-mode,google/gemini-3.6-flash,serpapi/bing-copilot,serpapi/google-ai-mode

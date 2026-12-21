@@ -1,0 +1,45 @@
+{
+ "report": {
+  "startedAt": "2026-12-21T17:09:47.351Z",
+  "finishedAt": "2026-12-21T17:40:19.745Z",
+  "ok": true,
+  "stoppedBy": null,
+  "collected": 622,
+  "callsInReport": 624
+ },
+ "status": {
+  "200": 622
+ },
+ "parseFail": [],
+ "bodyNotObject": [],
+ "missingFiles": [],
+ "extraFiles": [],
+ "dupKeysInList": 0,
+ "dupCallsInReport": 0,
+ "keyMismatch": [],
+ "weekStart": {
+  "2026-10-25": 11,
+  "2026-12-20": 561,
+  "null": 50
+ },
+ "metaWeek": {
+  "2026-10-25": 11,
+  "2026-12-20": 561,
+  "null": 50
+ },
+ "methodology": {
+  "7.2": 622
+ },
+ "quota": {
+  "day": 371,
+  "month": 9800,
+  "firstCall": 994
+ },
+ "gaps": {
+  "minMs": 2743,
+  "maxMs": 4603
+ },
+ "callStatus": {
+  "200": 624
+ }
+}

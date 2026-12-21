@@ -1,0 +1,1046 @@
+{
+ "formulas": {
+  "n": "answers[m].answers (AI m이 그 분야에서 답한 수)",
+  "presence": "types[t].by_model[m].responses ÷ answers[m].answers",
+  "pooledAiMicro": "Σ_분야 responses ÷ Σ_분야 answers (같은 AI, 리프 분야만 — 상위 분야는 하위 분야를 포함할 수 있어 이중 집계 방지)",
+  "noCite": "(answers − cited_answers) ÷ answers",
+  "catMinN": "분야 안 6개 AI의 n 중 최솟값 (n=0 AI 포함)",
+  "catMaxN": "분야 안 6개 AI의 n 중 최댓값 = 레시피 합산의 유효 표본"
+ },
+ "states": {
+  "analyzable": 561,
+  "stale-week": 11,
+  "no-observation": 50
+ },
+ "stateLists": {
+  "analyzable": [
+   "people",
+   "products",
+   "software",
+   "services",
+   "content",
+   "places",
+   "organizations",
+   "activities",
+   "concepts",
+   "animals",
+   "events",
+   "digital-assets",
+   "…+549"
+  ],
+  "stale-week": [
+   "activities-fitness",
+   "activities-wellness",
+   "concepts-technology",
+   "activities-diet",
+   "concepts-finance",
+   "activities-hobbies",
+   "activities-creative",
+   "activities-outdoor",
+   "concepts-education",
+   "activities-productivity",
+   "concepts-culture"
+  ],
+  "no-observation": [
+   "places-bathhouses",
+   "content-vtubers",
+   "services-retail",
+   "services-retail-convenience",
+   "services-retail-drugstores",
+   "services-retail-electronics",
+   "services-retail-supermarkets",
+   "services-retail-variety",
+   "services-events-matchmaking",
+   "services-retail-home-centers",
+   "services-auto-towing",
+   "products-vehicles-trucks",
+   "…+38"
+  ],
+  "no-observationByLevel": {
+   "2": 3,
+   "3": 47
+  },
+  "stale-weekByLevel": {
+   "2": 11
+  }
+ },
+ "values": {
+  "answers[].asked": {
+   "present": 3366,
+   "zero": 0,
+   "null": 0,
+   "missing": 0
+  },
+  "answers[].answers": {
+   "present": 3365,
+   "zero": 1,
+   "null": 0,
+   "missing": 0
+  },
+  "answers[].cited_answers": {
+   "present": 3329,
+   "zero": 37,
+   "null": 0,
+   "missing": 0
+  },
+  "types[].by_model[].responses": {
+   "present": 13179,
+   "zero": 17115,
+   "null": 0,
+   "missing": 0
+  },
+  "types[].by_model[].questions": {
+   "present": 13179,
+   "zero": 17115,
+   "null": 0,
+   "missing": 0
+  },
+  "types[].by_model[].answers": {
+   "present": 30285,
+   "zero": 9,
+   "null": 0,
+   "missing": 0
+  },
+  "domains[].responses": {
+   "present": 26818,
+   "zero": 0,
+   "null": 0,
+   "missing": 0
+  },
+  "domains[].questions": {
+   "present": 26818,
+   "zero": 0,
+   "null": 0,
+   "missing": 0
+  },
+  "domains[].models": {
+   "present": 26818,
+   "zero": 0,
+   "null": 0,
+   "missing": 0
+  },
+  "domains[].type": {
+   "present": 26818,
+   "zero": 0,
+   "null": 0,
+   "missing": 0
+  }
+ },
+ "sample": {
+  "denominatorCategories": 561,
+  "cellAnswers": {
+   "count": 3366,
+   "mean": 14.9,
+   "min": 0,
+   "p25": 4,
+   "median": 6,
+   "p75": 8,
+   "p90": 19,
+   "max": 996
+  },
+  "cellCited": {
+   "count": 3366,
+   "mean": 13.7,
+   "min": 0,
+   "p25": 4,
+   "median": 5,
+   "p75": 8,
+   "p90": 16,
+   "max": 995
+  },
+  "cellAsked": {
+   "count": 3366,
+   "mean": 14.9,
+   "min": 1,
+   "p25": 4,
+   "median": 6,
+   "p75": 8,
+   "p90": 19,
+   "max": 996
+  },
+  "catMinN": {
+   "count": 561,
+   "mean": 14.8,
+   "min": 0,
+   "p25": 4,
+   "median": 6,
+   "p75": 8,
+   "p90": 19,
+   "max": 995
+  },
+  "catMaxN": {
+   "count": 561,
+   "mean": 14.9,
+   "min": 1,
+   "p25": 4,
+   "median": 6,
+   "p75": 8,
+   "p90": 19,
+   "max": 996
+  },
+  "thresholdsByMinN": {
+   ">=10": {
+    "count": 61,
+    "pct": 10.9
+   },
+   ">=30": {
+    "count": 41,
+    "pct": 7.3
+   },
+   ">=50": {
+    "count": 26,
+    "pct": 4.6
+   },
+   ">=80": {
+    "count": 14,
+    "pct": 2.5
+   }
+  },
+  "thresholdsByMaxN": {
+   ">=10": {
+    "count": 61,
+    "pct": 10.9
+   },
+   ">=30": {
+    "count": 41,
+    "pct": 7.3
+   },
+   ">=50": {
+    "count": 27,
+    "pct": 4.8
+   },
+   ">=80": {
+    "count": 14,
+    "pct": 2.5
+   }
+  },
+  "thresholdsCells": {
+   ">=10": {
+    "count": 366,
+    "pct": 10.9
+   },
+   ">=30": {
+    "count": 246,
+    "pct": 7.3
+   },
+   ">=50": {
+    "count": 161,
+    "pct": 4.8
+   },
+   ">=80": {
+    "count": 84,
+    "pct": 2.5
+   }
+  },
+  "byLevel": {
+   "1": {
+    "categories": 12,
+    "maxN": {
+     "count": 12,
+     "mean": 244.8,
+     "min": 5,
+     "p25": 19,
+     "median": 63,
+     "p75": 276.8,
+     "p90": 916.2,
+     "max": 996
+    },
+    "thresholdsByMaxN": {
+     ">=10": {
+      "count": 11,
+      "pct": 91.7
+     },
+     ">=30": {
+      "count": 8,
+      "pct": 66.7
+     },
+     ">=50": {
+      "count": 7,
+      "pct": 58.3
+     },
+     ">=80": {
+      "count": 5,
+      "pct": 41.7
+     }
+    }
+   },
+   "2": {
+    "categories": 127,
+    "maxN": {
+     "count": 127,
+     "mean": 23,
+     "min": 1,
+     "p25": 4,
+     "median": 6,
+     "p75": 31,
+     "p90": 60.4,
+     "max": 157
+    },
+    "thresholdsByMaxN": {
+     ">=10": {
+      "count": 50,
+      "pct": 39.4
+     },
+     ">=30": {
+      "count": 33,
+      "pct": 26
+     },
+     ">=50": {
+      "count": 20,
+      "pct": 15.7
+     },
+     ">=80": {
+      "count": 9,
+      "pct": 7.1
+     }
+    }
+   },
+   "3": {
+    "categories": 422,
+    "maxN": {
+     "count": 422,
+     "mean": 5.9,
+     "min": 2,
+     "p25": 4,
+     "median": 6,
+     "p75": 8,
+     "p90": 8,
+     "max": 8
+    },
+    "thresholdsByMaxN": {
+     ">=10": {
+      "count": 0,
+      "pct": 0
+     },
+     ">=30": {
+      "count": 0,
+      "pct": 0
+     },
+     ">=50": {
+      "count": 0,
+      "pct": 0
+     },
+     ">=80": {
+      "count": 0,
+      "pct": 0
+     }
+    }
+   }
+  },
+  "perAi": {
+   "GPT-6 Luna": {
+    "answers": {
+     "count": 561,
+     "mean": 14.9,
+     "min": 1,
+     "p25": 4,
+     "median": 6,
+     "p75": 8,
+     "p90": 19,
+     "max": 996
+    },
+    "zeroAnswerCategories": 0,
+    "askedGtAnswersCategories": 0,
+    "sumAsked": 8340,
+    "sumAnswers": 8340,
+    "answerRate": 100,
+    "sumCited": 7372,
+    "citedRate": 88.4,
+    "noCiteRate": 11.6
+   },
+   "Naver AI Briefing": {
+    "answers": {
+     "count": 561,
+     "mean": 14.8,
+     "min": 1,
+     "p25": 4,
+     "median": 6,
+     "p75": 8,
+     "p90": 19,
+     "max": 995
+    },
+    "zeroAnswerCategories": 0,
+    "askedGtAnswersCategories": 13,
+    "sumAsked": 8340,
+    "sumAnswers": 8327,
+    "answerRate": 99.8,
+    "sumCited": 8318,
+    "citedRate": 99.9,
+    "noCiteRate": 0.1
+   },
+   "Claude Haiku 5.5": {
+    "answers": {
+     "count": 561,
+     "mean": 14.9,
+     "min": 1,
+     "p25": 4,
+     "median": 6,
+     "p75": 8,
+     "p90": 19,
+     "max": 996
+    },
+    "zeroAnswerCategories": 0,
+    "askedGtAnswersCategories": 0,
+    "sumAsked": 8340,
+    "sumAnswers": 8340,
+    "answerRate": 100,
+    "sumCited": 7941,
+    "citedRate": 95.2,
+    "noCiteRate": 4.8
+   },
+   "Gemini 3.5 Flash-Lite": {
+    "answers": {
+     "count": 561,
+     "mean": 14.9,
+     "min": 1,
+     "p25": 4,
+     "median": 6,
+     "p75": 8,
+     "p90": 19,
+     "max": 996
+    },
+    "zeroAnswerCategories": 0,
+    "askedGtAnswersCategories": 0,
+    "sumAsked": 8340,
+    "sumAnswers": 8340,
+    "answerRate": 100,
+    "sumCited": 8201,
+    "citedRate": 98.3,
+    "noCiteRate": 1.7
+   },
+   "Google AI Overviews": {
+    "answers": {
+     "count": 561,
+     "mean": 14.8,
+     "min": 0,
+     "p25": 4,
+     "median": 6,
+     "p75": 8,
+     "p90": 19,
+     "max": 996
+    },
+    "zeroAnswerCategories": 1,
+    "askedGtAnswersCategories": 15,
+    "sumAsked": 8340,
+    "sumAnswers": 8307,
+    "answerRate": 99.6,
+    "sumCited": 6991,
+    "citedRate": 84.2,
+    "noCiteRate": 15.8
+   },
+   "Naver AI Tab": {
+    "answers": {
+     "count": 561,
+     "mean": 14.9,
+     "min": 1,
+     "p25": 4,
+     "median": 6,
+     "p75": 8,
+     "p90": 19,
+     "max": 995
+    },
+    "zeroAnswerCategories": 0,
+    "askedGtAnswersCategories": 3,
+    "sumAsked": 8340,
+    "sumAnswers": 8337,
+    "answerRate": 100,
+    "sumCited": 7316,
+    "citedRate": 87.8,
+    "noCiteRate": 12.2
+   }
+  },
+  "leafOnlyPerAiNote": "아래 per-AI 합계는 모든 분석 가능 분야 합계(상위 분야 중복 포함). 리프만의 합계는 types 섹션 참고"
+ },
+ "types": {
+  "formula": "리프 분야만 합산. AI별 = Σ responses ÷ Σ answers; 전체 = 6개 AI 전부 합산. 단위 %",
+  "leafCategories": 498,
+  "microByAi": {
+   "GPT-6 Luna": {
+    "leafAnswers": 2812,
+    "portal": 3.8,
+    "social": 2.5,
+    "community": 0.3,
+    "directory": 6.5,
+    "shopping": 13.7,
+    "media": 6.9,
+    "reference": 1.8,
+    "public": 18.3,
+    "other": 76.5
+   },
+   "Naver AI Briefing": {
+    "leafAnswers": 2807,
+    "portal": 88.3,
+    "social": 0.2,
+    "community": 12.8,
+    "directory": 5.1,
+    "shopping": 1.6,
+    "media": 5.6,
+    "reference": 2.5,
+    "public": 1.7,
+    "other": 76.4
+   },
+   "Claude Haiku 5.5": {
+    "leafAnswers": 2812,
+    "portal": 12.2,
+    "social": 1.7,
+    "community": 5.3,
+    "directory": 13.9,
+    "shopping": 4.3,
+    "media": 22.7,
+    "reference": 8.9,
+    "public": 2.9,
+    "other": 89.8
+   },
+   "Gemini 3.5 Flash-Lite": {
+    "leafAnswers": 2812,
+    "portal": 29.1,
+    "social": 43.8,
+    "community": 16.3,
+    "directory": 16.9,
+    "shopping": 10.6,
+    "media": 20.4,
+    "reference": 4.8,
+    "public": 5.7,
+    "other": 89.9
+   },
+   "Google AI Overviews": {
+    "leafAnswers": 2801,
+    "portal": 69.9,
+    "social": 37.6,
+    "community": 27.4,
+    "directory": 14.6,
+    "shopping": 17.4,
+    "media": 13.8,
+    "reference": 5.7,
+    "public": 6.2,
+    "other": 65.3
+   },
+   "Naver AI Tab": {
+    "leafAnswers": 2811,
+    "portal": 43.4,
+    "social": 0.6,
+    "community": 10.2,
+    "directory": 7.2,
+    "shopping": 33.7,
+    "media": 6.1,
+    "reference": 1.8,
+    "public": 2.2,
+    "other": 35
+   },
+   "전체 6개 AI": {
+    "leafAnswers": 16855,
+    "portal": 41.1,
+    "social": 14.4,
+    "community": 12.1,
+    "directory": 10.7,
+    "shopping": 13.5,
+    "media": 12.6,
+    "reference": 4.3,
+    "public": 6.2,
+    "other": 72.1
+   }
+  },
+  "distinct": [
+   {
+    "ai": "Naver AI Briefing",
+    "type": "portal",
+    "ai_pct": 88.3,
+    "others_pct": 31.6,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "Google AI Overviews",
+    "type": "portal",
+    "ai_pct": 69.9,
+    "others_pct": 35.3,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "Naver AI Briefing",
+    "type": "social",
+    "ai_pct": 0.2,
+    "others_pct": 17.2,
+    "kind": "거의 없음"
+   },
+   {
+    "ai": "Claude Haiku 5.5",
+    "type": "social",
+    "ai_pct": 1.7,
+    "others_pct": 16.9,
+    "kind": "거의 없음"
+   },
+   {
+    "ai": "Gemini 3.5 Flash-Lite",
+    "type": "social",
+    "ai_pct": 43.8,
+    "others_pct": 8.5,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "Google AI Overviews",
+    "type": "social",
+    "ai_pct": 37.6,
+    "others_pct": 9.8,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "Naver AI Tab",
+    "type": "social",
+    "ai_pct": 0.6,
+    "others_pct": 17.2,
+    "kind": "거의 없음"
+   },
+   {
+    "ai": "GPT-6 Luna",
+    "type": "community",
+    "ai_pct": 0.3,
+    "others_pct": 14.4,
+    "kind": "거의 없음"
+   },
+   {
+    "ai": "Google AI Overviews",
+    "type": "community",
+    "ai_pct": 27.4,
+    "others_pct": 9,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "Naver AI Briefing",
+    "type": "shopping",
+    "ai_pct": 1.6,
+    "others_pct": 15.9,
+    "kind": "거의 없음"
+   },
+   {
+    "ai": "Naver AI Tab",
+    "type": "shopping",
+    "ai_pct": 33.7,
+    "others_pct": 9.5,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "Claude Haiku 5.5",
+    "type": "media",
+    "ai_pct": 22.7,
+    "others_pct": 10.6,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "GPT-6 Luna",
+    "type": "public",
+    "ai_pct": 18.3,
+    "others_pct": 3.7,
+    "kind": "유독 높음"
+   },
+   {
+    "ai": "Naver AI Briefing",
+    "type": "public",
+    "ai_pct": 1.7,
+    "others_pct": 7.1,
+    "kind": "거의 없음"
+   }
+  ],
+  "categoryPooledDistribution": {
+   "portal": {
+    "count": 561,
+    "mean": 41.2,
+    "min": 11.1,
+    "p25": 35.4,
+    "median": 40,
+    "p75": 47.2,
+    "p90": 54.8,
+    "max": 70.8,
+    "zeroCategories": 0
+   },
+   "social": {
+    "count": 561,
+    "mean": 13.9,
+    "min": 0,
+    "p25": 8.3,
+    "median": 13.3,
+    "p75": 19.4,
+    "p90": 25,
+    "max": 50,
+    "zeroCategories": 31
+   },
+   "community": {
+    "count": 561,
+    "mean": 12.2,
+    "min": 0,
+    "p25": 6,
+    "median": 11.1,
+    "p75": 16.7,
+    "p90": 23.3,
+    "max": 50,
+    "zeroCategories": 39
+   },
+   "directory": {
+    "count": 561,
+    "mean": 10.4,
+    "min": 0,
+    "p25": 0,
+    "median": 5.6,
+    "p75": 16.7,
+    "p90": 29.2,
+    "max": 70,
+    "zeroCategories": 176
+   },
+   "shopping": {
+    "count": 561,
+    "mean": 11.5,
+    "min": 0,
+    "p25": 0,
+    "median": 0,
+    "p75": 26.9,
+    "p90": 39.6,
+    "max": 58.3,
+    "zeroCategories": 284
+   },
+   "media": {
+    "count": 561,
+    "mean": 12.6,
+    "min": 0,
+    "p25": 4.3,
+    "median": 11.1,
+    "p75": 16.7,
+    "p90": 25,
+    "max": 61.1,
+    "zeroCategories": 66
+   },
+   "reference": {
+    "count": 561,
+    "mean": 4.9,
+    "min": 0,
+    "p25": 0,
+    "median": 2.4,
+    "p75": 6.3,
+    "p90": 13.3,
+    "max": 50,
+    "zeroCategories": 208
+   },
+   "public": {
+    "count": 561,
+    "mean": 6.5,
+    "min": 0,
+    "p25": 0,
+    "median": 3.3,
+    "p75": 9.5,
+    "p90": 20,
+    "max": 83.3,
+    "zeroCategories": 201
+   },
+   "other": {
+    "count": 561,
+    "mean": 73.3,
+    "min": 16.7,
+    "p25": 63.3,
+    "median": 72.2,
+    "p75": 83.3,
+    "p90": 93.2,
+    "max": 100,
+    "zeroCategories": 0
+   }
+  },
+  "categoryPooledDenominator": "분야 단위 = Σ_6AI responses ÷ Σ_6AI answers, 분석 가능 분야 전부(N>0)",
+  "other": {
+   "ge50": 543,
+   "ge30": 560,
+   "of": 561,
+   "top": [
+    {
+     "key": "digital-nfts",
+     "name": "NFT 및 디지털 수집품",
+     "other_pct": 100,
+     "N": 18
+    },
+    {
+     "key": "animals-wildlife",
+     "name": "야생 동물",
+     "other_pct": 100,
+     "N": 6
+    },
+    {
+     "key": "digital-metaverse",
+     "name": "가상 세계 플랫폼",
+     "other_pct": 100,
+     "N": 18
+    },
+    {
+     "key": "software-ai-coding",
+     "name": "AI 코딩 어시스턴트",
+     "other_pct": 100,
+     "N": 18
+    },
+    {
+     "key": "services-financial-crypto",
+     "name": "암호화폐 거래소",
+     "other_pct": 100,
+     "N": 24
+    },
+    {
+     "key": "software-ai-video",
+     "name": "AI 비디오 도구",
+     "other_pct": 100,
+     "N": 24
+    },
+    {
+     "key": "software-hr-ats",
+     "name": "채용 관리 시스템(ATS)",
+     "other_pct": 100,
+     "N": 24
+    },
+    {
+     "key": "software-marketing-crm",
+     "name": "CRM 소프트웨어",
+     "other_pct": 100,
+     "N": 24
+    },
+    {
+     "key": "software-os-browsers",
+     "name": "웹 브라우저",
+     "other_pct": 100,
+     "N": 24
+    },
+    {
+     "key": "software-data-webanalytics",
+     "name": "웹 및 프로덕트 분석 도구",
+     "other_pct": 100,
+     "N": 30
+    }
+   ],
+   "byLevel1Root": {
+    "인물": {
+     "categories": 27,
+     "medianOtherPct": 75.3
+    },
+    "제품": {
+     "categories": 161,
+     "medianOtherPct": 64.6
+    },
+    "소프트웨어 및 디지털 제품": {
+     "categories": 105,
+     "medianOtherPct": 88.9
+    },
+    "서비스": {
+     "categories": 163,
+     "medianOtherPct": 75
+    },
+    "콘텐츠 및 미디어": {
+     "categories": 47,
+     "medianOtherPct": 67.3
+    },
+    "장소 및 위치": {
+     "categories": 16,
+     "medianOtherPct": 72.4
+    },
+    "조직": {
+     "categories": 11,
+     "medianOtherPct": 80.4
+    },
+    "활동 및 실천": {
+     "categories": 4,
+     "medianOtherPct": 62.2
+    },
+    "개념 및 지식": {
+     "categories": 8,
+     "medianOtherPct": 50
+    },
+    "동물 및 자연": {
+     "categories": 8,
+     "medianOtherPct": 61.5
+    },
+    "이벤트 및 경험": {
+     "categories": 8,
+     "medianOtherPct": 78.4
+    },
+    "디지털 및 가상 자산": {
+     "categories": 3,
+     "medianOtherPct": 94.9
+    }
+   }
+  },
+  "responsesVsQuestions": {
+   "equal": 30294,
+   "responsesGt": 0,
+   "responsesLt": 0
+  }
+ },
+ "quality": {
+  "denominatorEquality": {
+   "formula": "types[].by_model[].answers === answers[].answers (같은 분야·AI)",
+   "equal": 30294,
+   "differ": 0,
+   "examples": []
+  },
+  "relations": {
+   "citedGtAnswers": 0,
+   "answersGtAsked": 0,
+   "typeResponsesGtCited": 0,
+   "of": "AI 칸 3366개 / 유형×AI 칸 30294개"
+  },
+  "domains": {
+   "perCategory": {
+    "count": 561,
+    "mean": 47.8,
+    "min": 9,
+    "p25": 50,
+    "median": 50,
+    "p75": 50,
+    "p90": 50,
+    "max": 50
+   },
+   "capped50": 455,
+   "of": 561,
+   "capped50LastDomainResponses": {
+    "count": 455,
+    "mean": 1.5,
+    "min": 1,
+    "p25": 1,
+    "median": 1,
+    "p75": 1,
+    "p90": 2,
+    "max": 37
+   },
+   "typesPresentButNoDomainInList": {
+    "count": 302,
+    "of": 4044,
+    "byType": {
+     "directory": 34,
+     "public": 65,
+     "shopping": 44,
+     "media": 40,
+     "reference": 71,
+     "community": 19,
+     "social": 29
+    },
+    "formula": "분야에서 그 유형 등장 답변(6AI 합) > 0인데 도메인 목록에 그 유형 도메인이 하나도 없는 경우"
+   },
+   "domainResponsesNeSumByModel": 0,
+   "domainModelsNeCount": 0,
+   "domainByModelGtTypeResponses": 0,
+   "domainsTotal": 26818
+  },
+  "regional": {
+   "categoriesWithRegionalQuestions": 106,
+   "of": 561,
+   "regionalShare": {
+    "count": 106,
+    "mean": 611.5,
+    "min": 12.5,
+    "p25": 205,
+    "median": 523.9,
+    "p75": 828.1,
+    "p90": 1372.5,
+    "max": 2500
+   },
+   "note": "categories.json의 questions·regional_questions. 응답 meta.scope=national"
+  },
+  "questionsVsAsked": {
+   "equal": 561,
+   "differ": 0,
+   "examples": []
+  },
+  "panelInCurrentWeek": [
+   "openai/gpt-6-luna",
+   "serpapi/naver-ai-overview",
+   "anthropic/claude-haiku-5.5",
+   "google/gemini-3.5-flash-lite",
+   "serpapi/google-ai-overview",
+   "serpapi/naver-ai-mode"
+  ],
+  "weeksAvailable": {
+   "count": 561,
+   "mean": 10.1,
+   "min": 1,
+   "p25": 9,
+   "median": 11,
+   "p75": 12,
+   "p90": 14,
+   "max": 15
+  }
+ },
+ "stats": {
+  "tierCellsAiCategoryType": {
+   "formula": "AI×분야×유형 칸마다 k=responses, n=answers, Wilson 90%",
+   "total": 30294,
+   "near-zero": 366,
+   "high": 428,
+   "uncertain": 622,
+   "low": 775,
+   "moderate": 23,
+   "insufficient": 28080
+  },
+  "tierPooledCategoryType": {
+   "formula": "분야×유형, p=Σ6AI responses÷Σ6AI answers, 유효표본 nEff=max_AI answers",
+   "total": 5049,
+   "high": 73,
+   "uncertain": 161,
+   "near-zero": 23,
+   "low": 105,
+   "moderate": 7,
+   "insufficient": 4680
+  },
+  "halfWidthPctAtP20": {
+   "8": 22.7,
+   "10": 19.5,
+   "20": 14.3,
+   "30": 11.8,
+   "50": 9.2,
+   "80": 7.3,
+   "150": 5.4,
+   "300": 3.8
+  },
+  "halfWidthPctAtP50": {
+   "8": 25.1,
+   "10": 23.1,
+   "20": 17.3,
+   "30": 14.4,
+   "50": 11.3,
+   "80": 9,
+   "150": 6.7,
+   "300": 4.7
+  }
+ },
+ "hierarchy": {
+  "note": "openai/gpt-6-luna 기준 asked 비교",
+  "parentEqualsChildrenSum": 3,
+  "parentGreater": 60,
+  "parentLess": 0,
+  "examples": [
+   {
+    "parent": "people",
+    "level": 1,
+    "parentAsked": 104,
+    "childrenAskedSum": 102,
+    "children": 12
+   },
+   {
+    "parent": "products",
+    "level": 1,
+    "parentAsked": 996,
+    "childrenAskedSum": 994,
+    "children": 13
+   },
+   {
+    "parent": "software",
+    "level": 1,
+    "parentAsked": 432,
+    "childrenAskedSum": 430,
+    "children": 21
+   },
+   {
+    "parent": "services",
+    "level": 1,
+    "parentAsked": 970,
+    "childrenAskedSum": 968,
+    "children": 26
+   }
+  ],
+  "leafCategories": 498,
+  "leafAskedSumGPT": 2812,
+  "runQuestionsTotal": 2938,
+  "categoryListQuestions": {
+   "leafSum": 2812
+  }
+ }
+}

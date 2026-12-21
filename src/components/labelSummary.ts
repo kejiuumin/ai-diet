@@ -8,7 +8,7 @@ export const NARROW = '(max-width: 640px)';
 export function labelSummary(ai: CheckedAi) {
   if (ai.status !== 'ok') return { top: [], missing: 0 };
   const top = SOURCE_TYPES.filter((t) => t !== 'other' && ai.presence[t] !== null)
-    .map((t) => ({ type: t, p: rate(ai.presence[t]!, ai.obs.answers)!.p }))
+    .map((t) => ({ type: t, k: ai.presence[t]!, n: ai.obs.answers, p: rate(ai.presence[t]!, ai.obs.answers)!.p }))
     .sort((a, b) => b.p - a.p)
     .slice(0, 3);
   const missing = SOURCE_TYPES.filter((t) => ai.presence[t] === null).length;

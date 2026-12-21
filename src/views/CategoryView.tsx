@@ -6,6 +6,9 @@ import type { CategoryNode } from '../data/model';
 import { SOURCE_TYPE_INFO, SOURCE_TYPES, type SourceType } from '../domain/sourceTypes';
 import { categoryLevel, rate, tierOf } from '../domain/stats';
 import { readDiet } from '../domain/insights';
+import { pct } from '../components/format';
+import { nearestGraded } from '../domain/catalog';
+import { genrankCategoryUrl } from '../genrank';
 import { PresenceTable } from '../components/PresenceTable';
 import { RateDots } from '../components/RateDots';
 import { LabelDeck } from '../components/LabelDeck';
@@ -40,12 +43,22 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
         <Crumbs node={node} categories={categories} />
         <h1>{node.name}</h1>
         <LevelBadge level="none" />
-        <Empty title="이 분야는 아직 관측 데이터가 없어요.">
-          <p>데이터를 수집하면 이곳에 AI별 정보 식단이 나와요. 지금은 선택한 조건만으로 정보 레시피를 만들 수 있어요.</p>
+        <Empty title={node.status === 'stale' ? '이 분야는 최근 관측이 없어요.' : '이 분야는 아직 관측 데이터가 없어요.'}>
+          {node.status === 'stale' ? (
+            <p>
+              마지막 관측은 {node.lastWeek} 주예요. 그 뒤 GenRank.com의 측정 AI 구성이 바뀌어(2026-12-06), 지금 AI들과 섞어 비교하지 않도록 표시하지 않아요.
+              선택한 조건만으로 정보 레시피를 만들 수 있어요.
+            </p>
+          ) : node.status === 'no-observation' ? (
+            <p>GenRank.com에서 이 분야의 AI 답변 인용이 아직 관측되지 않았어요. 선택한 조건만으로 정보 레시피를 만들 수 있어요.</p>
+          ) : (
+            <p>데이터를 수집하면 이곳에 AI별 정보 식단이 나와요. 지금은 선택한 조건만으로 정보 레시피를 만들 수 있어요.</p>
+          )}
           <div className="state-actions">
             <a className="btn" href={`#/recipe?c=${encodeURIComponent(node.key)}`}>
               조건만으로 레시피 만들기
             </a>
+            <GenRankLink categoryKey={node.key} name={node.name} />
             <a className="btn ghost" href="#/explore">
               다른 분야 고르기
             </a>
@@ -86,6 +99,8 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
     return { id: a.obs.model.id, name: a.obs.model.name, rate: r, tier: tierOf(r) };
   });
   const topDomains = c.domains.slice(0, 5);
+  // 답변이 적은 분야: 모든 AI가 등급 기준을 넘는 가장 가까운 상위 분야를 함께 안내한다
+  const graded = level === 'insufficient' ? nearestGraded(cat, categories) : null;
 
   const save = async () => {
     setSaving('busy');
@@ -114,6 +129,7 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
           </a>
         </div>
       </div>
+      <GenRankLink categoryKey={cat.key} name={cat.name} />
       <dl className="basis">
         <div>
           <dt>표본 수준</dt>
@@ -137,11 +153,35 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
           <dt>지표</dt>
           <dd>등장률{c.hasComposition ? ' · 구성비 · 편식 지수' : ''}</dd>
         </div>
+        {cat.otherShare != null && (
+          <div>
+            <dt>분류 안 된 출처</dt>
+            <dd title="GenRank 9분류 중 '기타'로 분류된 사이트가 1번 이상 나온 답변의 비율 (AI 6곳 합산)">기타 {pct(cat.otherShare)}</dd>
+          </div>
+        )}
         <div>
           <dt>분류</dt>
           <dd>GenRank.com 공식 9분류{diet.corrections ? ` · 보정 ${diet.corrections}건` : ''}</dd>
         </div>
       </dl>
+
+      {level === 'insufficient' && (
+        <aside className="notice" aria-label="표본 안내">
+          <p>
+            <b>이 분야는 AI 한 곳당 답변이 {Math.max(...counts)}개 이하예요.</b> 그래서 비율 대신 "나온 답변 수/전체 답변 수"로 보여 주고, 등급이나 범위는 매기지 않아요.
+            AI끼리의 차이도 우연일 수 있어요.
+          </p>
+          {graded && (
+            <p>
+              더 넓게 보려면 상위 분야{' '}
+              <a href={`#/c/${encodeURIComponent(graded.key)}`}>
+                {graded.name} (AI당 답변 {graded.sample!.min}개 이상)
+              </a>
+              를 보세요.
+            </p>
+          )}
+        </aside>
+      )}
 
       {readings.length > 0 && (
         <section className="readings-box" aria-labelledby="read-h">
@@ -326,5 +366,19 @@ function IssueList({ groups }: { groups: { kind: string; label: string; list: Is
         </div>
       ))}
     </dl>
+  );
+}
+
+
+/** 같은 분야의 GenRank.com 순위 페이지 (DEMO 분야는 실제 페이지가 없어 숨김) */
+function GenRankLink({ categoryKey, name }: { categoryKey: string; name: string }) {
+  const url = genrankCategoryUrl(categoryKey);
+  if (!url) return null;
+  return (
+    <p className="genrank-link">
+      <a href={url} target="_blank" rel="noopener">
+        GenRank.com에서 '{name}' AI 추천 브랜드 순위 보기<span className="sr-only"> (새 창)</span>
+      </a>
+    </p>
   );
 }

@@ -7,12 +7,16 @@ import { LEVEL_INFO } from '../domain/labels';
 import { readDiet } from '../domain/insights';
 import { LevelBadge, DemoTag } from '../components/Badges';
 import { readRecent, useDiet } from '../hooks/useDiet';
+import { useProfiles } from '../hooks/useProfiles';
+import { summarize } from '../domain/profile';
+import { pct } from '../components/format';
 
 const LEVELS: SampleLevel[] = ['sufficient', 'limited', 'insufficient', 'none'];
 
 export default function Home({ categories, meta }: { categories: CategoryNode[] | null; meta: DataMeta | null }) {
   const featured = meta?.featured[0] ?? '';
   const diet = useDiet(featured);
+  const profiles = useProfiles();
   const counts = useMemo(() => {
     const m = Object.fromEntries(LEVELS.map((l) => [l, 0])) as Record<SampleLevel, number>;
     for (const c of categories ?? []) m[categoryLevel(c.sample)]++;
@@ -55,6 +59,38 @@ export default function Home({ categories, meta }: { categories: CategoryNode[] 
           <p className="ml-note">GenRank.com 공식 출처 분류 9가지</p>
         </div>
       </section>
+
+      {profiles.kind === 'ok' && (
+        <section className="habits" aria-labelledby="habits-h">
+          <div className="ds-head">
+            <h2 id="habits-h" className="sec-title">
+              AI 6곳의 출처 식습관
+            </h2>
+            <a className="btn" href="#/ai">
+              자세히 비교하기
+            </a>
+          </div>
+          <ul className="habit-list">
+            {profiles.data.profiles.map((p) => {
+              const s = summarize(p);
+              return (
+                <li key={p.id}>
+                  <b>{p.name}</b>
+                  <span>
+                    {s.main.length
+                      ? `${s.main.map((x) => `${SOURCE_TYPE_INFO[x.type].label} ${pct(x.p)}`).join(', ')} 자주`
+                      : `20% 넘는 유형 없음(기타 ${pct(s.other.p)}) · 많은 순 ${s.top.map((x) => `${SOURCE_TYPE_INFO[x.type].label} ${pct(x.p)}`).join(', ')}`}
+                    {s.rare.length ? ` · ${s.rare.map((x) => SOURCE_TYPE_INFO[x.type].label).join(', ')} 거의 없음` : ''}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="fine">
+            {meta?.period ?? ''} · 분야 {profiles.data.profiles[0]?.scope.categories}개의 답변 합산 · 등장률(그 유형을 1번 이상 인용한 답변의 비율). 측정 환경의 기록이며 품질 평가가 아니에요.
+          </p>
+        </section>
+      )}
 
       <section className="entries" aria-label="AI DIET에서 할 수 있는 일">
         <article className="entry discover">
@@ -109,13 +145,19 @@ export default function Home({ categories, meta }: { categories: CategoryNode[] 
           </div>
           <div>
             <dt>데이터 출처</dt>
-            <dd>GenRank.com {meta ? `· ${meta.source}` : ''}</dd>
+            <dd>{meta?.attribution ?? `GenRank.com${meta ? ` · ${meta.source}` : ''}`}</dd>
           </div>
           <div>
             <dt>분야</dt>
             <dd>
-              {categories ? `${provider.isDemo ? 'DEMO 분야 ' : ''}${categories.length}개` : '–'}
-              {meta?.totalCategories ? ` / GenRank 전체 ${meta.totalCategories}개` : ''}
+              {meta?.counts
+                ? `GenRank 전체 ${meta.counts.total}개 중 이번 주 관측 ${meta.counts.ok}개 (관측 없음 ${meta.counts.noObservation} · 옛 관측만 ${meta.counts.stale})`
+                : (
+                  <>
+                    {categories ? `${provider.isDemo ? 'DEMO 분야 ' : ''}${categories.length}개` : '–'}
+                    {meta?.totalCategories ? ` / GenRank 전체 ${meta.totalCategories}개` : ''}
+                  </>
+                )}
             </dd>
           </div>
         </dl>

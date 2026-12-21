@@ -61,25 +61,30 @@ test('USE 흐름: 정보 레시피를 만들고 복사, 주소로 조건 복원'
   test.skip(browserName !== 'chromium');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('#/recipe');
-  await expect(page.getByText('분야를 고르면')).toBeVisible();
+  await expect(page.getByText('분야를 고르지 않으면')).toBeVisible();
 
-  await page.getByLabel('분야 선택').selectOption('demo-places-cafe');
-  await expect(page.getByRole('radio', { name: /장소 탐색/ })).toBeChecked(); // 분야에 맞춰 자동 선택
-  await page.getByRole('checkbox', { name: /공공/ }).check();
-  await page.getByRole('checkbox', { name: /커뮤니티/ }).check();
+  // 알고 싶은 것을 적으면 이름이 겹치는 분야를 후보로 보여 준다 (AI 호출 없음)
+  await page.getByLabel(/무엇을 알고 싶으세요/).fill('조용한 카페 추천해 줘');
+  await page.getByRole('group', { name: '관련 분야 후보' }).getByRole('button', { name: /^카페 \(예시\)/ }).click();
+  await expect(page.getByLabel('분야 선택')).toHaveValue('demo-places-cafe');
+
+  await page.getByRole('radio', { name: /업무·실무/ }).check();
+  await page.getByRole('checkbox', { name: /^공공/ }).first().check();
+  await page.getByRole('checkbox', { name: /^커뮤니티/ }).first().check();
   await page.getByRole('radio', { name: '상세한 설명' }).check();
   await page.getByRole('checkbox', { name: /논문·연구 자료/ }).check();
 
-  const result = page.getByRole('region', { name: /레시피 결과/ });
+  const result = page.getByRole('region', { name: '레시피 결과' });
   await expect(result.getByRole('article', { name: '공공 관측 근거' })).toBeVisible();
   await expect(result.getByRole('article', { name: '커뮤니티 관측 근거' })).toBeVisible();
   const prompt = result.getByLabel('생성된 프롬프트');
+  await expect(prompt).toContainText('조용한 카페 추천해 줘');
   await expect(prompt).toContainText('존재하지 않는 출처');
   await expect(prompt).toContainText('논문');
   await expect(prompt).toContainText('판단 근거와 비교 기준');
+  await expect(prompt).toContainText('기준 날짜');
+  await expect(result.getByRole('list', { name: '근거 단계별 자료' })).toBeVisible();
 
-  await page.getByLabel(/궁금한 내용/).fill('조용한 카페 추천해 줘');
-  await expect(prompt).toContainText('조용한 카페 추천해 줘');
   await result.getByRole('button', { name: '프롬프트 복사' }).click();
   await expect(result.getByText('복사했어요').first()).toBeVisible();
   // Windows 클립보드는 줄바꿈을 \r\n으로 바꾼다
@@ -87,11 +92,21 @@ test('USE 흐름: 정보 레시피를 만들고 복사, 주소로 조건 복원'
 
   // 질문 내용은 주소에 남기지 않고, 나머지 조건은 주소로 복원된다
   expect(page.url()).toContain('c=demo-places-cafe');
+  expect(page.url()).toContain('g=work');
   expect(page.url()).not.toContain(encodeURIComponent('조용한'));
   await page.reload();
-  await expect(page.getByRole('checkbox', { name: /공공/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /^공공/ }).first()).toBeChecked();
+  await expect(page.getByRole('radio', { name: /업무·실무/ })).toBeChecked();
   await expect(page.getByRole('radio', { name: '상세한 설명' })).toBeChecked();
-  await expect(page.getByLabel(/궁금한 내용/)).toHaveValue('');
+  await expect(page.getByLabel(/무엇을 알고 싶으세요/)).toHaveValue('');
+});
+
+test('레시피: 원하는 출처와 줄이고 싶은 출처는 겹치지 않는다', async ({ page }) => {
+  await page.goto('#/recipe?c=demo-places-cafe&t=social&v=social,shopping');
+  // 주소에서도 겹친 유형은 '줄일 출처'에서 빠진다
+  await expect(page).toHaveURL(/v=shopping(&|$)/);
+  await expect(page.locator('.summary-chips')).toContainText('줄임 쇼핑');
+  await expect(page.getByLabel('생성된 프롬프트')).toContainText('쇼핑 출처는 꼭 필요할 때만');
 });
 
 test('레시피: 같은 선택이라도 분야 관측이 다르면 조건이 달라진다', async ({ page }) => {
@@ -100,7 +115,7 @@ test('레시피: 같은 선택이라도 분야 관측이 다르면 조건이 달
     const items = page.locator('.why li');
     await expect(page.getByLabel('생성된 프롬프트')).toBeVisible();
     await page.locator('.why summary').click();
-    const tags = await items.evaluateAll((els) => els.map((e) => `${e.querySelector('.basis-tag')?.textContent}:${e.querySelector('b')?.textContent?.replace(/공공|커뮤니티|언론/g, 'T')}`));
+    const tags = await items.evaluateAll((els) => els.map((e) => `${e.closest('.why-group')?.getAttribute('aria-label')}:${e.querySelector('b')?.textContent?.replace(/공공|커뮤니티|언론/g, 'T')}`));
     return tags.sort().join('\n');
   };
   const a = await shapeOf('demo-places-cafe');
@@ -110,10 +125,10 @@ test('레시피: 같은 선택이라도 분야 관측이 다르면 조건이 달
 
 test('레시피: 표본 부족·데이터 없음이면 관측을 근거로 쓰지 않는다', async ({ page }) => {
   await page.goto('#/recipe?c=demo-content-drama&t=social');
-  await expect(page.getByRole('article', { name: 'SNS·영상 관측 근거' })).toContainText('표본 부족');
-  await expect(page.locator('.warnings')).toContainText('판단하기 어려워요');
+  await expect(page.getByRole('article', { name: 'SNS·영상 관측 근거' })).toContainText('판단할 수 있는 관측이 없어요');
+  await expect(page.locator('.warnings')).toContainText('관측을 조건에 반영하지 않았어요');
   await page.goto('#/recipe?c=demo-food-coffee-capsule&t=shopping');
-  await expect(page.getByText('이 분야는 관측 데이터가 없어요.').first()).toBeVisible();
+  await expect(page.getByText('분야는 이번 주 관측 데이터가 없어요.').first()).toBeVisible();
   await expect(page.locator('.why summary')).toContainText('0개는 관측 데이터 반영');
 });
 

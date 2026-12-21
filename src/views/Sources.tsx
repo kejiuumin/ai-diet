@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { GENRANK_SOURCES } from '../genrank';
 import { provider } from '../data/provider';
 import type { CategoryNode } from '../data/model';
 import { SOURCE_TYPE_INFO, SOURCE_TYPES, type SourceType } from '../domain/sourceTypes';
@@ -56,6 +57,11 @@ export default function Sources({ categories, initialKey }: { categories: Catego
       <p className="kicker">DISCOVER · 출처 탐험</p>
       <h1>AI들이 실제로 인용한 사이트</h1>
       <p className="lead">분야를 고르면 그 분야 답변에서 관측된 도메인을 보여 줘요. 관측되지 않은 사이트는 넣지 않아요.</p>
+      <p className="genrank-link">
+        <a href={GENRANK_SOURCES} target="_blank" rel="noopener">
+          전체 분야의 인용 사이트 주간 순위는 GenRank.com 'AI가 인용한 출처'에서<span className="sr-only"> (새 창)</span>
+        </a>
+      </p>
 
       <div className="sources-pick">
         <CategoryPicker categories={categories} value={key} onChange={choose} />
@@ -81,7 +87,7 @@ export default function Sources({ categories, initialKey }: { categories: Catego
         data && (
           <>
             <div className="notice" role="note">
-              <b>목록은 일부예요.</b> {data.diet.domainLimit ? `GenRank.com은 분야·주마다 많이 인용된 도메인 상위 ${data.diet.domainLimit}개까지만 제공해요. ` : ''}
+              <b>목록은 일부예요.</b> {data.diet.domainLimit ? `분야·주마다 많이 인용된 도메인 상위 ${data.diet.domainLimit}개까지만 보여 줘요(GenRank.com 집계 목록의 앞부분). ` : ''}
               등장률이 낮은 유형일수록 목록에서 빠졌을 가능성이 커요. 기준: {data.diet.period}.
               {data.issues.some((i) => i.code === 'domains-missing' || i.code === 'domain-invalid') && ' 이 분야는 도메인 자료 일부가 빠져 있어요.'}
             </div>
