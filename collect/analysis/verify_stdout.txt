@@ -1,0 +1,7 @@
+{
+ "categories": 622,
+ "dietFiles": 561,
+ "checkedCells": 30294,
+ "checkedDomains": 11151,
+ "errors": 0
+}

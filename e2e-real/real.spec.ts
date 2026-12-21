@@ -133,3 +133,8 @@ test('사이트맵과 robots', async ({ request }) => {
   expect(sm).not.toContain('content-music-jpop');
   expect(await (await request.get('robots.txt')).text()).toContain('Sitemap: https://kejiuumin.github.io/ai-diet/sitemap.xml');
 });
+
+test('분야 탐색: 전체 분야 수와 이번 주 관측 분야 수를 구분한다', async ({ page }) => {
+  await page.goto('#/explore');
+  await expect(page.locator('.explore .fine').first()).toContainText(/분야 622개 중 .*주 관측이 있는 분야 561개/);
+});

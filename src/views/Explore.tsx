@@ -114,7 +114,9 @@ export default function Explore({ categories, meta }: { categories: CategoryNode
       <h1>어느 분야의 AI 식단을 볼까요?</h1>
       <p className="lead">분야 이름으로 바로 찾거나, 대분류부터 차례로 둘러보세요. 표본이 부족한 분야는 숫자로 판단하지 않아요.</p>
       <p className="fine">
-        {provider.isDemo ? `DEMO 분야 ${categories.length}개를 보여 주고 있어요. 실제 GenRank.com 분야 목록이 아니에요.` : `관측 데이터를 수집한 분야 ${categories.length}개${meta?.totalCategories ? ` (GenRank.com 전체 ${meta.totalCategories}개 중)` : ''}`}
+        {provider.isDemo ? `DEMO 분야 ${categories.length}개를 보여 주고 있어요. 실제 GenRank.com 분야 목록이 아니에요.` : meta?.counts
+            ? `GenRank.com 분야 ${meta.counts.total}개 중 ${meta.period} 관측이 있는 분야 ${meta.counts.ok}개 (관측 없음 ${meta.counts.noObservation}개, 예전 AI 구성으로만 관측 ${meta.counts.stale}개)`
+            : `분야 ${categories.length}개`}
       </p>
 
       <div className="filters">
