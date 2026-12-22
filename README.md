@@ -24,7 +24,7 @@ AI DIET는 이 관측을 분야별 "정보 식단"으로 보여 주고, 원하�
 | | 화면 | 하는 일 |
 |---|---|---|
 | **DISCOVER · 관측 보기** | AI 식습관 | AI 6곳이 자주·드물게 인용한 출처 유형, 다른 AI보다 꾸준히 많거나 적었던 유형, 비교표 |
-| | 분야 탐색 | GenRank.com 분야 622개(이번 주 관측 561개) 검색(띄어쓰기 무시·초성), 표본 수준 거르기 |
+| | 분야 탐색 | GenRank.com 분야 622개(2026년 12월 20일 주 관측 561개) 검색(띄어쓰기 무시·초성), 표본 수준 거르기 |
 | | 분야별 AI 식단 | 출처 유형별 등장률, AI별 비교(90% 범위), 영양 성분표, 공유 카드, **GenRank.com 같은 분야 AI 추천 브랜드 순위 상위 3개와 전체 순위 링크** |
 | | 출처 탐험 | 그 분야 답변에서 관측된 사이트(상위 20개): 유형·AI 거르기 |
 | | 분석 방법 | 재는 것과 재지 않는 것, 이번 데이터, 측정한 AI, 판정 기준, 알려진 한계 |
@@ -54,7 +54,7 @@ AI DIET는 이 관측을 분야별 "정보 식단"으로 보여 주고, 원하�
 - **출처**: [GenRank.com](https://www.genrank.com/ko-kr) 공개 API v2 ([문서](https://www.genrank.com/data/api)), 측정 방법 7.2, 2026년 12월 20일 주. 분야 622개의 인용 집계를 한 번 수집해 저장했습니다(브라우저는 API를 부르지 않고, API 키는 저장소에 없습니다).
 - **가공**: `collect/build-data.mjs`가 원본을 `public/data`로 바꾸고, `collect/verify-data.mjs`가 원본과 다시 맞춰 봅니다(분야 622개, AI×유형 30,294칸, 도메인 11,151개, 불일치 0).
 - **공개 범위**: 가공한 비율과 분야마다 상위 20개 도메인만 공개합니다. 원문 URL·제목과 원본 응답은 올리지 않습니다.
-- **상태**: 이번 주 관측 561개, 관측 없음 50개, 측정 AI 구성이 바뀌기 전에만 관측된 분야 11개(수치를 쓰지 않음). 가장 세부 분야는 AI 한 곳당 답변이 대개 8개 이하라 비율·등급 대신 개수("8개 중 5개")만 보여 줍니다.
+- **상태**: 기준 주(2026년 12월 20일 주) 관측 561개, 관측 없음 50개, 측정 AI 구성이 바뀌기 전에만 관측된 분야 11개(수치를 쓰지 않음). 가장 세부 분야는 AI 한 곳당 답변이 대개 8개 이하라 비율·등급 대신 개수("8개 중 5개")만 보여 줍니다.
 - **알려진 한계**: '기타' 유형이 많음(분야 절반에서 답변의 72% 이상), 분야가 주로 제품·서비스 추천 질문, 한 주·질문당 답변 1개의 관측, 구성비와 편식 지수는 유형별 인용 건수가 없어 계산하지 않음.
 
 ## 검색 노출과 GenRank.com 연결
@@ -91,13 +91,13 @@ npm run e2e:real     # 실데이터 빌드 브라우저 테스트
 ## 구조
 
 ```
-collect/     수집(collect.mjs) · 가공(build-data.mjs) · 대조(verify-data.mjs) · 분석 기록(analysis/)
-public/data/ 가공한 데이터 (manifest · categories · ai-profiles · diets/분야키.json)
+collect/     수집(collect.mjs · collect-rankings.mjs) · 가공(build-data.mjs · build-rankings.mjs · build-domain-types.mjs) · 대조(verify-data.mjs) · 분석 기록(analysis/)
+public/data/ 가공한 데이터 (manifest · categories · ai-profiles · diets/분야키.json · rankings · domain-types)
 scripts/     prerender.mjs (정적 페이지 · 사이트맵) · og-image.mjs (공유 미리보기 이미지)
 src/
   data/      model.ts · real.ts(실데이터) · demo.ts(DEMO, 테스트용) · validate.ts(자료 검사) · provider.ts
-  domain/    stats.ts · recipe.ts · profile.ts · catalog.ts · insights.ts · labels.ts · sourceTypes.ts
-  views/     Home · Ais · Explore · CategoryView · Sources · Recipe · Method
+  domain/    stats.ts · recipe.ts · profile.ts · catalog.ts · insights.ts · labels.ts · sourceTypes.ts · answerCheck.ts(답변 성분표)
+  views/     Home · Ais · Explore · CategoryView · Sources · Check(답변 성분표) · Recipe · Method
 tests/  e2e/  e2e-real/  docs/
 ```
 

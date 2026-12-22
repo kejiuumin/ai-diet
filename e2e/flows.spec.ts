@@ -129,7 +129,7 @@ test('레시피: 표본 부족·데이터 없음이면 관측을 근거로 쓰�
   await expect(page.getByRole('article', { name: 'SNS·영상 관측 근거' })).toContainText('판단할 수 있는 관측이 없어요');
   await expect(page.locator('.warnings')).toContainText('관측을 조건에 반영하지 않았어요');
   await page.goto('#/recipe?c=demo-food-coffee-capsule&t=shopping&m=full');
-  await expect(page.getByText('분야는 이번 주 관측 데이터가 없어요.').first()).toBeVisible();
+  await expect(page.getByText('분야는 기준 주 관측 데이터가 없어요.').first()).toBeVisible();
   await expect(page.locator('.why summary')).toContainText('0개는 관측 데이터 반영');
 });
 
@@ -231,4 +231,14 @@ test('답변 성분표: 예시 답변을 넣으면 사이트를 유형별로 세
   expect(page.url()).not.toContain('blog');
   await res.getByRole('link', { name: '정보 레시피로 더 자세히' }).click();
   await expect(page).toHaveURL(/#\/recipe\?t=public/);
+});
+
+test('홈 첫 화면에서 예시 답변으로 바로 성분표를 본다', async ({ page }) => {
+  await page.goto('#/');
+  const hero = page.getByRole('region', { name: /무엇을 먹고 있을까/ });
+  await expect(hero.getByRole('link', { name: '답변 성분표 보기' })).toHaveAttribute('href', '#/check');
+  await hero.getByRole('link', { name: '예시 답변으로 바로 보기' }).click();
+  const res = page.getByRole('region', { name: '성분표 결과' });
+  await expect(res.getByRole('status').first()).toContainText('사이트 5곳');
+  await expect(res.getByRole('row', { name: /^포털·블로그/ })).toContainText('있음 (1곳)');
 });

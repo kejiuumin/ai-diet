@@ -159,6 +159,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 
 /* 홈 */
 .hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px 48px; align-items: center; padding: 12px 0 28px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
 .hero h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.12; margin-bottom: 18px; }
 .mini-label { background: var(--card); border: 2px solid var(--rule); padding: 16px 18px; max-width: 320px; margin-left: auto; box-shadow: 8px 8px 0 #e2dccf; }
 .ml-title { font-weight: 900; font-size: 1.4rem; margin: 0; border-bottom: 8px solid var(--rule); padding-bottom: 4px; }

@@ -126,7 +126,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
 
   const dataNote =
     key && st.kind === 'none'
-      ? `${node?.name ?? '이'} 분야는 이번 주 관측 데이터가 없어요.`
+      ? `${node?.name ?? '이'} 분야는 기준 주 관측 데이터가 없어요.`
       : st.kind === 'fatal'
         ? '이 분야의 자료에 오류가 있어 분야 관측을 쓰지 않았어요.'
         : st.kind === 'error' || prof.kind === 'error'
@@ -283,7 +283,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
             <CategoryPicker categories={categories} value={key} onChange={(k) => setKey(k)} />
             {node ? (
               <p className="step-note">
-                <LevelBadge level={categoryLevel(node.sample)} title /> {node.sample ? `AI별 답변 ${node.sample.min}~${node.sample.max}개` : '이번 주 관측 데이터 없음'}
+                <LevelBadge level={categoryLevel(node.sample)} title /> {node.sample ? `AI별 답변 ${node.sample.min}~${node.sample.max}개` : '기준 주 관측 데이터 없음'}
                 {parentNode && ` · 답변이 적어 상위 분야 '${parentNode.name}' 관측을 함께 써요`}
               </p>
             ) : (
@@ -488,7 +488,7 @@ export default function Recipe({ categories, params }: { categories: CategoryNod
                       {!l.available
                         ? l.level === 'category'
                           ? node
-                            ? '이번 주 관측 없음'
+                            ? '기준 주 관측 없음'
                             : '분야를 고르지 않음'
                           : l.level === 'parent'
                             ? '쓰지 않음'

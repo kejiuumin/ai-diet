@@ -57,7 +57,7 @@ function page({ path, title, desc, body, noindex = false }) {
 
 const footer = `        <p>${esc(manifest.attribution)} · 기준: ${esc(manifest.period)}</p>
         <p>AI 답변에 인용된 출처의 종류를 보여 줄 뿐, AI의 정확성이나 출처의 품질을 평가하지 않아요. 지난 관측이며 앞으로의 답을 보장하지 않아요.</p>
-        <nav aria-label="사이트"><a href="./">홈</a> · <a href="ai/">AI 식습관</a> · <a href="explore/">분야 탐색</a> · <a href="method/">분석 방법</a> · <a href="recipe/">정보 레시피</a></nav>`;
+        <nav aria-label="사이트"><a href="./">홈</a> · <a href="ai/">AI 식습관</a> · <a href="explore/">분야 탐색</a> · <a href="method/">분석 방법</a> · <a href="check/">답변 성분표</a> · <a href="recipe/">정보 레시피</a></nav>`;
 
 // ---------- 분야 페이지 ----------
 const pages = [];
@@ -101,7 +101,7 @@ for (const c of categories) {
     summary =
       c.status === 'stale'
         ? `<p>마지막 관측은 ${esc(c.lastWeek ?? '')} 주예요. 그 뒤 GenRank.com의 측정 AI 구성이 바뀌어(2026-12-06) 지금 AI들과 섞어 비교하지 않아요.</p>`
-        : `<p>이번 주(${esc(manifest.period)})에는 이 분야의 AI 답변 인용이 관측되지 않았어요.</p>`;
+        : `<p>기준 주(${esc(manifest.period)})에는 이 분야의 AI 답변 인용이 관측되지 않았어요.</p>`;
     desc = `${c.name} 분야의 AI 답변 출처 관측 상태와 GenRank.com 순위 링크. 데이터 출처: GenRank.com`;
   }
   const body = `        ${crumbHtml ? `<p>${crumbHtml}</p>` : ''}
@@ -131,7 +131,7 @@ const bodies = {
         <p>${esc(manifest.period)}, 분야 ${profiles.profiles[0].scope.categories}개의 답변을 합쳐 AI마다 많이 인용한 출처 유형이에요.</p>
         <ul>${aiList}</ul>`,
   explore: `<h1>분야 탐색</h1>
-        <p>GenRank.com 분야 ${manifest.counts.total}개 중 이번 주 관측된 ${manifest.counts.ok}개 분야의 AI 정보 식단을 볼 수 있어요.</p>
+        <p>GenRank.com 분야 ${manifest.counts.total}개 중 ${esc(manifest.period)}에 관측된 ${manifest.counts.ok}개 분야의 AI 정보 식단을 볼 수 있어요.</p>
         <ul>${topCats.map((c) => `<li><a href="${catUrl(c.key)}">${esc(c.name)}</a></li>`).join('')}</ul>`,
   sources: `<h1>AI들이 실제로 인용한 사이트</h1>
         <p>분야를 고르면 그 분야 답변에서 관측된 도메인을 출처 유형·AI별로 보여 줘요.</p>

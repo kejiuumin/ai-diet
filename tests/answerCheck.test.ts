@@ -76,6 +76,12 @@ describe('다시 물어보기', () => {
   it('링크가 하나도 없으면 출처부터 요청한다', () => {
     expect(followUpPrompt([], checkAnswer('출처 없음', idx))).toContain('근거가 된 출처를 알려 주세요');
   });
+  it('원하는 출처를 고르지 않아도 막연한 질문 대신 출처 표시를 요청한다', () => {
+    const p = followUpPrompt([], checkAnswer('https://blog.naver.com/x', idx));
+    expect(p).toContain('근거를 점검하고 싶어요');
+    expect(p).toContain('"출처 없음"이라고 표시');
+    expect(p).not.toContain('다시 확인해 주세요');
+  });
 });
 
 it('표에서 같은 사이트로 찾은 주소(m.blog / blog)는 한 곳으로 센다', () => {

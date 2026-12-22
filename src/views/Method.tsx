@@ -101,7 +101,7 @@ export default function Method({ meta }: { meta: DataMeta | null }) {
               <div>
                 <dt>분야</dt>
                 <dd>
-                  전체 {c.total.toLocaleString()}개 중 이번 주 관측 {c.ok.toLocaleString()}개
+                  전체 {c.total.toLocaleString()}개 중 기준 주 관측 {c.ok.toLocaleString()}개
                 </dd>
               </div>
               <div>
@@ -113,7 +113,7 @@ export default function Method({ meta }: { meta: DataMeta | null }) {
             </dl>
             <ul>
               <li>
-                이번 주 관측이 없는 분야 {c.noObservation}개는 '관측 데이터 없음'으로, 현재 AI 구성으로 바뀌기 전(2026년 12월 6일 이전)에만 관측된 분야 {c.stale}개는 '최근 관측 주'만 보여 주고
+                기준 주에 관측이 없는 분야 {c.noObservation}개는 '관측 데이터 없음'으로, 현재 AI 구성으로 바뀌기 전(2026년 12월 6일 이전)에만 관측된 분야 {c.stale}개는 '최근 관측 주'만 보여 주고
                 수치는 쓰지 않습니다.
               </li>
               <li>
@@ -238,7 +238,7 @@ export default function Method({ meta }: { meta: DataMeta | null }) {
         </table>
         <p>
           <b>90% 범위</b>는 관측된 등장률이 표본 때문에 얼마나 흔들릴 수 있는지를 보여 줍니다(Wilson 구간). 답변 30개에서 0번 관측되면 등장률이 약 8% 아래일 가능성이 크다고 말할 수 있고, 80개면 약 3%
-          아래라고 말할 수 있습니다. 같은 틀의 질문이 반복되는 분야는 실제 흔들림이 더 클 수 있습니다. 이 범위는 '이번 주 이 질문들'에 대한 것이고, 다음 주의 값을 예측하지 않습니다.
+          아래라고 말할 수 있습니다. 같은 틀의 질문이 반복되는 분야는 실제 흔들림이 더 클 수 있습니다. 이 범위는 '기준 주의 이 질문들'에 대한 것이고, 다음 주의 값을 예측하지 않습니다.
         </p>
       </section>
 

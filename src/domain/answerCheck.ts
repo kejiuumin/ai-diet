@@ -155,7 +155,7 @@ export function followUpPrompt(want: SourceType[], check: AnswerCheck): string {
   const missing = want.filter((t) => !check.byType[t]);
   const had = want.filter((t) => check.byType[t]);
   if (!want.length) {
-    lines.push('방금 답변을 다시 확인해 주세요.');
+    lines.push('방금 답변의 근거를 점검하고 싶어요. 같은 질문에 다시 답해 주세요.');
   } else if (missing.length === want.length) {
     lines.push(`방금 답변에는 ${names.join('·')} 출처가 없었어요. 같은 질문에 다시 답해 주세요.`);
   } else {
@@ -167,6 +167,7 @@ export function followUpPrompt(want: SourceType[], check: AnswerCheck): string {
     lines.push(`${n++}. 찾지 못했으면 지어내지 말고 "${names.join('·')} 출처를 찾지 못함"이라고 적어 주세요.`);
   }
   lines.push(`${n++}. 주장마다 어느 출처에서 왔는지 표시해 주세요.`);
+  if (!want.length) lines.push(`${n++}. 실제로 확인할 수 있는 출처만 쓰고, 출처 없이 쓴 내용은 "출처 없음"이라고 표시해 주세요.`);
   lines.push(`${n++}. 광고·협찬 콘텐츠는 일반 정보와 구분해 주세요.`);
   return lines.join('\n');
 }

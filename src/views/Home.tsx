@@ -40,9 +40,18 @@ export default function Home({ categories, meta }: { categories: CategoryNode[] 
             무엇을 먹고 있을까?
           </h1>
           <p className="lead">
-            AI가 답할 때 <b>어떤 종류의 출처를 인용하는지</b> 분야별로 살펴보고, 그 관측을 바탕으로 <b>원하는 출처를 더 잘 요청하는 질문</b>을 만들어 가져가세요.
+            받은 AI 답변을 붙여 넣으면 <b>어떤 종류의 출처로 만들어졌는지</b> 성분표로 보여 드려요. 그 AI가 평소 인용해 온 출처와 비교하고, <b>빠진 출처를 다시 요청하는 질문</b>까지 만들어요.
           </p>
-          <p className="fine">GenRank.com이 매주 AI들에게 같은 질문을 던져 기록한 답변의 인용 출처를 분석합니다. AI의 학습 데이터나 답의 정확성은 재지 않아요.</p>
+          <p className="hero-cta">
+            <a className="btn primary" href="#/check">
+              답변 성분표 보기
+            </a>
+            <a className="btn" href="#/check?ex=1">
+              예시 답변으로 바로 보기
+            </a>
+          </p>
+          <p className="fine">붙여 넣은 글은 저장하거나 보내지 않아요.</p>
+          <p className="fine">비교 기준은 GenRank.com이 매주 AI들에게 같은 질문을 던져 기록한 답변의 인용 출처예요. AI의 학습 데이터나 답의 정확성은 재지 않아요.</p>
         </div>
         <div className="mini-label" aria-hidden="true">
           <p className="ml-title">정보 영양 성분표</p>
@@ -157,7 +166,7 @@ export default function Home({ categories, meta }: { categories: CategoryNode[] 
             <dt>분야</dt>
             <dd>
               {meta?.counts
-                ? `GenRank 전체 ${meta.counts.total}개 중 이번 주 관측 ${meta.counts.ok}개 (관측 없음 ${meta.counts.noObservation} · 옛 관측만 ${meta.counts.stale})`
+                ? `GenRank 전체 ${meta.counts.total}개 중 기준 주 관측 ${meta.counts.ok}개 (관측 없음 ${meta.counts.noObservation} · 옛 관측만 ${meta.counts.stale})`
                 : (
                   <>
                     {categories ? `${provider.isDemo ? 'DEMO 분야 ' : ''}${categories.length}개` : '–'}

@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="AI가 답할 때 인용한 출처의 종류(포털·블로그, SNS·영상, 커뮤니티, 지도·목록, 쇼핑, 언론, 백과·참고, 공공)를 분야별로 살펴보고, 원하는 출처를 요청하는 질문(정보 레시피)을 만들어 보세요. 데이터 출처: GenRank.com" />
+    <meta name="description" content="AI 답변을 붙여 넣으면 인용된 사이트를 출처 종류(포털·블로그, SNS·영상, 커뮤니티, 쇼핑, 언론, 공공 등)별로 세어 성분표로 보여 주고, 그 AI의 평소 관측과 비교해 빠진 출처를 다시 요청하는 질문을 만들어 줘요. 분야별 AI 정보 식단도 볼 수 있어요. 데이터 출처: GenRank.com" />
     <title>AI DIET · AI 정보 편식 검사소</title>
     <meta name="theme-color" content="#f6f3ec" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:site_name" content="AI DIET" />
     <meta property="og:title" content="AI DIET · 당신의 AI는 무엇을 먹고 있을까?" />
-    <meta property="og:description" content="AI가 답할 때 인용한 출처의 종류를 분야별로 살펴보고, 원하는 출처를 요청하는 질문(정보 레시피)을 만들어 보세요. 데이터 출처: GenRank.com" />
+    <meta property="og:description" content="AI 답변을 붙여 넣으면 어떤 종류의 출처로 만들어졌는지 성분표로 보여 줘요. 빠진 출처를 채우는 질문까지. 데이터 출처: GenRank.com" />
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">
       {
@@ -21,7 +21,7 @@
         "applicationCategory": "ReferenceApplication",
         "operatingSystem": "Web",
         "inLanguage": "ko",
-        "description": "AI 답변이 인용한 출처 유형(포털·블로그, SNS·영상, 커뮤니티, 지도·목록, 쇼핑, 언론, 백과·참고, 공공, 기타)의 분야별 등장률을 보여 주고, 관측을 바탕으로 원하는 출처를 요청하는 프롬프트를 만든다.",
+        "description": "붙여 넣은 AI 답변의 인용 사이트를 GenRank.com 출처 유형(포털·블로그, SNS·영상, 커뮤니티, 지도·목록, 쇼핑, 언론, 백과·참고, 공공, 기타)별로 세어 성분표로 보여 주고, AI별·분야별 관측과 비교해 원하는 출처를 다시 요청하는 질문을 만든다.",
         "isBasedOn": { "@type": "WebSite", "name": "GenRank.com", "url": "https://www.genrank.com" },
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
       }
@@ -32,10 +32,12 @@
       <!-- 자바스크립트가 돌기 전·검색 로봇이 읽는 요약. 앱이 뜨면 이 내용은 화면으로 바뀐다 -->
       <main class="shell prerender">
         <h1>AI DIET · 당신의 AI는 무엇을 먹고 있을까?</h1>
-        <p>AI가 답할 때 어떤 종류의 출처를 인용하는지 분야별로 살펴보고, 그 관측을 바탕으로 원하는 출처를 더 잘 요청하는 질문을 만들어 가져가세요.</p>
+        <p>받은 AI 답변을 붙여 넣으면 어떤 종류의 출처로 만들어졌는지 성분표로 보여 드려요. 그 AI가 평소 인용해 온 출처와 비교하고, 빠진 출처를 다시 요청하는 질문까지 만들어요.</p>
+        <h2>USE · <a href="check/">답변 성분표</a></h2>
+        <p>AI 답변을 링크까지 붙여 넣으면 인용된 사이트를 GenRank.com 출처 유형별로 세고, 그 AI의 평소 관측과 나란히 보여 줘요. 붙여 넣은 글은 저장하거나 보내지 않아요.</p>
         <h2>DISCOVER · 관측 보기</h2>
         <p>분야 탐색, 분야별 AI 정보 식단(출처 유형 등장률), 출처 탐험(AI가 실제로 인용한 사이트), 분석 방법·신뢰도.</p>
-        <h2>USE · 정보 레시피</h2>
+        <h2>USE · <a href="recipe/">정보 레시피</a></h2>
         <p>분야 → 목적 → 원하는 출처 유형 → 설명 수준 → 추가 조건을 고르면, 그 분야 관측에 맞춰 조건이 달라지는 프롬프트를 만들어 드려요.</p>
         <p>데이터 출처: <a href="https://www.genrank.com">GenRank.com</a></p>
       </main>

@@ -26,7 +26,7 @@ const CategoryCard = memo(function CategoryCard({ e, path }: { e: CatalogEntry; 
             ? `AI ${c.sample.models}곳 · 답변 ${c.sample.min === c.sample.max ? c.sample.min : `${c.sample.min}~${c.sample.max}`}개`
             : c.status === 'stale'
               ? `최근 관측 ${c.lastWeek} 주 (현재 AI 구성과 달라 표시 안 함)`
-              : '이번 주 관측 데이터 없음'}
+              : '기준 주 관측 데이터 없음'}
         </span>
         <span className="ccard-metrics" aria-label="볼 수 있는 지표">
           {m.presence && <span>등장률</span>}

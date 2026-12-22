@@ -82,7 +82,7 @@ export default function App() {
     // 주소가 바깥에서 바뀌면(링크·뒤로 가기) 화면을 새로 만든다. 화면 안에서 고친 주소(replaceState)는 경로 상태를 바꾸지 않는다
     else if (section === 'sources') view = <Sources key={`s-${route.params.get('c') ?? ''}`} categories={list} initialKey={route.params.get('c') ?? ''} />;
     else if (section === 'recipe') view = <Recipe key={`r-${route.params.toString()}`} categories={list} params={route.params} />;
-    else if (section === 'check') view = <Check categories={list} />;
+    else if (section === 'check') view = <Check key={`k-${route.params.get('ex') ?? ''}`} categories={list} example={route.params.get('ex') === '1'} />;
     else if (section === 'method') view = <Method meta={meta} />;
     else if (section === 'ai') view = <Ais meta={meta} />;
     else view = <Home categories={Array.isArray(cats) ? cats : null} meta={meta} />;

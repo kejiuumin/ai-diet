@@ -27,8 +27,8 @@ const EXAMPLE = `처음 사는 사람에게는 캡슐 커피 머신이 관리가
 4. 사용자 커뮤니티에서는 캡슐 호환 여부를 자주 물어요. (https://www.clien.net/service/board/example)
 5. 개인 블로그 정리: https://coffee-note.tistory.com/1`;
 
-export default function Check({ categories }: { categories: CategoryNode[] }) {
-  const [text, setText] = useState('');
+export default function Check({ categories, example = false }: { categories: CategoryNode[]; example?: boolean }) {
+  const [text, setText] = useState(example ? EXAMPLE : '');
   const [aiId, setAiId] = useState('');
   const [key, setKey] = useState('');
   const [want, setWant] = useState<SourceType[]>([]);
@@ -152,12 +152,14 @@ export default function Check({ categories }: { categories: CategoryNode[] }) {
                     <thead>
                       <tr>
                         <th scope="col">출처 유형</th>
-                        <th scope="col">이 답변</th>
+                        <th scope="col">
+                          이 답변<small>나온 사이트</small>
+                        </th>
                         {baseline && (
                           <th scope="col">
                             평소 {aiName}
                             <small>
-                              {baseline.level === 'category' ? `${baseline.name} 분야` : 'AI 전체 성향'} 답변 중 등장
+                              {baseline.level === 'category' ? `${baseline.name} 분야` : 'AI 전체 성향'} 답변 중 등장 · GenRank 측정 환경
                             </small>
                           </th>
                         )}
@@ -177,7 +179,7 @@ export default function Check({ categories }: { categories: CategoryNode[] }) {
                               </span>
                             </th>
                             <td>
-                              <b>{n ? `${n}곳` : '없음'}</b>
+                              <b>{n ? `있음 (${n}곳)` : '없음'}</b>
                             </td>
                             {baseline && <td>{pct(baseline.p[t])}</td>}
                             {baseline && <td>{note === 'usual-missing' ? '평소엔 자주 있던 유형인데 이 답변엔 없어요' : note === 'rare-present' ? '평소엔 드물던 유형이에요' : ''}</td>}
@@ -192,7 +194,7 @@ export default function Check({ categories }: { categories: CategoryNode[] }) {
                           </span>
                         </th>
                         <td>
-                          <b>{check.unknown ? `${check.unknown}곳` : '없음'}</b>
+                          <b>{check.unknown ? `있음 (${check.unknown}곳)` : '없음'}</b>
                         </td>
                         {baseline && <td>–</td>}
                         {baseline && <td />}
