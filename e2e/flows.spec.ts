@@ -169,15 +169,15 @@ test('메뉴: DISCOVER와 USE로 나뉘고, 휴대폰에서는 메뉴 버튼으�
   await page.goto('#/');
   const nav = page.locator('#site-nav');
   if (isMobile) {
-    await expect(nav.getByRole('link', { name: '정보 레시피 만들기' })).toBeHidden();
+    await expect(nav.getByRole('link', { name: '답변 성분표' })).toBeHidden();
     await expect(page.getByRole('button', { name: '메뉴' })).toHaveAttribute('aria-expanded', 'false');
   }
   await openMenuIfMobile(page, isMobile);
   if (isMobile) await expect(page.getByRole('button', { name: '메뉴' })).toHaveAttribute('aria-expanded', 'true');
   await expect(nav.getByRole('group', { name: /DISCOVER/ })).toHaveCount(1);
   await expect(nav.getByRole('group', { name: /USE/ })).toHaveCount(1);
-  await nav.getByRole('link', { name: '정보 레시피 만들기' }).click();
-  await expect(page).toHaveURL(/#\/recipe/);
+  await nav.getByRole('link', { name: '답변 성분표' }).click();
+  await expect(page).toHaveURL(/#\/check/);
   // 휴대폰에서는 이동 뒤 메뉴가 닫혀 링크가 접근성 트리에서 빠지므로 선택자로 확인한다
   await expect(nav.locator('a.nav-cta')).toHaveAttribute('aria-current', 'page');
   if (isMobile) await expect(page.getByRole('button', { name: '메뉴' })).toHaveAttribute('aria-expanded', 'false');
@@ -213,4 +213,22 @@ test('레시피 빠른 모드: 질문 → 원하는 출처 → AI 세 단계로 
   await expect(page.getByLabel('분야 선택')).toHaveValue('demo-places-cafe');
   await expect(page.getByRole('checkbox', { name: /^공공/ }).first()).toBeChecked();
   await expect(page).toHaveURL(/m=full/);
+});
+
+test('답변 성분표: 예시 답변을 넣으면 사이트를 유형별로 세고, 다시 물어볼 질문을 만든다 (글은 주소에 남지 않음)', async ({ page }) => {
+  await page.goto('#/check');
+  await page.getByRole('button', { name: '예시 답변 넣기' }).click();
+  const res = page.getByRole('region', { name: '성분표 결과' });
+  await expect(res.getByRole('status').first()).toContainText('사이트 5곳');
+  const row = (name: string) => res.getByRole('row', { name: new RegExp(`^${name}`) });
+  await expect(row('포털·블로그')).toContainText('1곳');
+  await expect(row('공공')).toContainText('없음');
+  await expect(row('목록에 없음')).toContainText('1곳');
+  await res.getByRole('checkbox', { name: /^공공/ }).check();
+  const q = res.getByLabel('다시 물어볼 질문');
+  await expect(q).toContainText('공공 출처가 없었어요');
+  await expect(q).toContainText('지어내지 말고');
+  expect(page.url()).not.toContain('blog');
+  await res.getByRole('link', { name: '정보 레시피로 더 자세히' }).click();
+  await expect(page).toHaveURL(/#\/recipe\?t=public/);
 });

@@ -252,4 +252,12 @@ export const demoProvider: DataProvider = {
     return spec ? demoDiet(spec) : null;
   },
   loadProfiles: async () => null,
+  loadRankings: async () => null,
+  // DEMO용 작은 표: 예시 답변에 나오는 사이트만 (실제 GenRank 표가 아님)
+  loadDomainTypes: async () => ({
+    source: 'DEMO',
+    weekStart: '2026-12-20',
+    count: 6,
+    types: { portal: ['blog.naver.com'], social: ['youtube.com'], shopping: ['coupang.com'], community: ['clien.net'], public: ['kca.go.kr'], media: ['chosun.com'] },
+  }),
 };

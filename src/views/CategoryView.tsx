@@ -2,7 +2,7 @@ import { setPageMeta } from '../pageMeta';
 import { groupIssues, type Issue } from '../data/validate';
 import { useCallback, useEffect, useState } from 'react';
 import { provider } from '../data/provider';
-import type { CategoryNode } from '../data/model';
+import type { CategoryNode, Rankings } from '../data/model';
 import { SOURCE_TYPE_INFO, SOURCE_TYPES, type SourceType } from '../domain/sourceTypes';
 import { categoryLevel, rate, tierOf } from '../domain/stats';
 import { readDiet } from '../domain/insights';
@@ -129,7 +129,6 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
           </a>
         </div>
       </div>
-      <GenRankLink categoryKey={cat.key} name={cat.name} />
       <dl className="basis">
         <div>
           <dt>표본 수준</dt>
@@ -212,6 +211,8 @@ export default function CategoryView({ categoryKey, categories }: { categoryKey:
           <IssueList groups={warns.caution} />
         </div>
       )}
+
+      <GenRankRanking categoryKey={cat.key} name={cat.name} />
 
       <section className="panel" aria-labelledby="pres-h">
         <div className="panel-head">
@@ -380,5 +381,76 @@ function GenRankLink({ categoryKey, name }: { categoryKey: string; name: string 
         GenRank.com에서 '{name}' AI 추천 브랜드 순위 보기<span className="sr-only"> (새 창)</span>
       </a>
     </p>
+  );
+}
+
+/** 순위 날짜 표기: 2026-12-20 → 2026년 12월 20일 주 */
+const weekText = (w: string) => {
+  const [y, m, d] = w.split('-').map(Number);
+  return `${y}년 ${m}월 ${d}일 주`;
+};
+
+function rankMove(r: { rank: number; prev: number | null }) {
+  if (r.prev == null) return { mark: '새로', text: '지난주 순위 없음' };
+  if (r.prev === r.rank) return { mark: '유지', text: `지난주와 같은 ${r.prev}위` };
+  return r.prev > r.rank ? { mark: `▲${r.prev - r.rank}`, text: `지난주 ${r.prev}위에서 올라옴` } : { mark: `▼${r.rank - r.prev}`, text: `지난주 ${r.prev}위에서 내려옴` };
+}
+
+/**
+ * GenRank.com이 발표한 이 분야의 AI 추천 브랜드 순위 상위 3개 (값을 바꾸지 않고 그대로 옮김).
+ * 순위가 없거나 불러오지 못하면 GenRank.com 링크만 보여 준다.
+ */
+function GenRankRanking({ categoryKey, name }: { categoryKey: string; name: string }) {
+  const [rk, setRk] = useState<Rankings | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    provider.loadRankings().then(
+      (r) => alive && setRk(r),
+      () => alive && setRk(null),
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const url = genrankCategoryUrl(categoryKey);
+  if (!url) return null;
+  const entry = rk?.categories[categoryKey];
+  if (!rk || !entry || !entry.top.length) return <GenRankLink categoryKey={categoryKey} name={name} />;
+  return (
+    <section className="panel brand-rank" aria-labelledby="rank-h">
+      <div className="panel-head">
+        <h2 id="rank-h">GenRank.com AI 추천 브랜드 순위</h2>
+        <p className="fine">
+          {weekText(rk.week)} · 상위 {entry.top.length}개 / 전체 {entry.total.toLocaleString('ko-KR')}개
+        </p>
+      </div>
+      <ol className="brand-list">
+        {entry.top.map((r) => {
+          const mv = rankMove(r);
+          return (
+            <li key={r.rank}>
+              <span className="brand-no" aria-hidden="true">
+                {r.rank}
+              </span>
+              <span className="sr-only">{r.rank}위 </span>
+              <b className="brand-name">{r.name}</b>
+              <span className="brand-move" title={mv.text}>
+                <span aria-hidden="true">{mv.mark}</span>
+                <span className="sr-only">{mv.text}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="fine">
+        이 분야 질문에 AI들이 추천한 브랜드를 GenRank.com이 집계한 순위예요. AI DIET는 순위를 바꾸지 않고 그대로 옮겼어요. 아래 출처 식단은 같은 분야 질문의 답변이 인용한
+        출처예요. 브랜드마다 어떤 출처가 쓰였는지까지 나누지는 않았고, 순위는 브랜드의 품질 평가가 아니에요.
+      </p>
+      <p className="genrank-link">
+        <a href={url} target="_blank" rel="noopener">
+          GenRank.com에서 '{name}' 전체 순위 보기<span className="sr-only"> (새 창)</span>
+        </a>
+      </p>
+    </section>
   );
 }

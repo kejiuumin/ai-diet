@@ -10,6 +10,7 @@ const PAGES = [
   '#/c/demo-places-cafe/sources',
   '#/sources',
   '#/recipe',
+  '#/check',
   '#/recipe?c=demo-content-film&t=public,media,community&x=paper,table',
   '#/method',
   '#/c/demo-food-coffee-capsule',

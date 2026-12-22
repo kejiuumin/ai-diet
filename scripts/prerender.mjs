@@ -24,6 +24,7 @@ const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const manifest = read('data/manifest.json');
 const categories = read('data/categories.json');
 const profiles = read('data/ai-profiles.json');
+const rankings = existsSync(join(DIST, 'data/rankings.json')) ? read('data/rankings.json') : null;
 const byKey = new Map(categories.map((c) => [c.key, c]));
 const children = new Map();
 for (const c of categories) if (c.parent) children.set(c.parent, [...(children.get(c.parent) ?? []), c]);
@@ -66,7 +67,14 @@ for (const c of categories) {
   const crumbHtml = crumbs.map((p) => `<a href="${catUrl(p.key)}">${esc(p.name)}</a>`).join(' › ');
   const kids = (children.get(c.key) ?? []).filter((k) => k.status === 'ok');
   const kidsHtml = kids.length ? `<h2>하위 분야</h2>\n        <ul>${kids.map((k) => `<li><a href="${catUrl(k.key)}">${esc(k.name)}</a></li>`).join('')}</ul>` : '';
-  const genrank = `<p><a href="${GENRANK}/c/${encodeURIComponent(c.key)}">GenRank.com에서 '${esc(c.name)}' AI 추천 브랜드 순위 보기</a></p>`;
+  const rk = c.status === 'ok' ? rankings?.categories[c.key] : null;
+  const rankHtml = rk?.top.length
+    ? `<h2>GenRank.com AI 추천 브랜드 순위 (${esc(rankings.week)} 주, 상위 ${rk.top.length}개)</h2>
+        <ol>${rk.top.map((r) => `<li>${esc(r.name)}</li>`).join('')}</ol>
+        <p>GenRank.com이 발표한 순위를 그대로 옮겼어요. 브랜드의 품질 평가가 아니에요.</p>
+        `
+    : '';
+  const genrank = `${rankHtml}<p><a href="${GENRANK}/c/${encodeURIComponent(c.key)}">GenRank.com에서 '${esc(c.name)}' AI 추천 브랜드 순위 보기</a></p>`;
   const recipe = `<p><a href="#/recipe?c=${encodeURIComponent(c.key)}">이 분야로 정보 레시피 만들기</a></p>`;
   let summary;
   let desc;
@@ -130,6 +138,9 @@ const bodies = {
         <p><a href="${GENRANK}/sources">GenRank.com 'AI가 인용한 출처' 주간 순위</a></p>`,
   method: `<h1>AI DIET는 무엇을, 어떻게 재나요?</h1>
         <p>등장률(그 유형을 1번 이상 인용한 답변의 비율), 90% 범위, 표본 수준, 레시피 판정 기준과 알려진 한계를 설명해요. 답의 정확성이나 출처의 품질은 재지 않아요.</p>`,
+  check: `<h1>AI 답변의 출처 성분표 보기</h1>
+        <p>ChatGPT·Gemini·Claude 같은 AI의 답변을 링크까지 붙여 넣으면, 인용된 사이트를 GenRank.com 출처 9분류(포털·블로그, SNS·영상, 커뮤니티, 지도·목록, 쇼핑, 언론, 백과·참고, 공공, 기타)로 세어 보여 줘요.</p>
+        <p>답변한 AI와 분야를 고르면 그 AI의 평소 관측(GenRank.com ${esc(manifest.period)})과 나란히 보여 주고, 원하는 출처를 다시 요청하는 질문을 만들어 드려요. 붙여 넣은 글은 브라우저 밖으로 보내지 않아요.</p>`,
   recipe: `<h1>원하는 정보를 얻기 위한 질문 설계하기</h1>
         <p>알고 싶은 것·목적·원하는 출처를 고르면, AI들이 실제로 인용해 온 출처에 맞춰 조건이 달라지는 프롬프트를 만들어 드려요.</p>`,
 };

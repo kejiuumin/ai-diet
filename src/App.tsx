@@ -12,10 +12,11 @@ const Explore = lazy(() => import('./views/Explore'));
 const CategoryView = lazy(() => import('./views/CategoryView'));
 const Sources = lazy(() => import('./views/Sources'));
 const Recipe = lazy(() => import('./views/Recipe'));
+const Check = lazy(() => import('./views/Check'));
 const Method = lazy(() => import('./views/Method'));
 const Ais = lazy(() => import('./views/Ais'));
 
-type Section = 'home' | 'ai' | 'explore' | 'sources' | 'method' | 'recipe';
+type Section = 'home' | 'ai' | 'explore' | 'sources' | 'method' | 'recipe' | 'check';
 function sectionOf(r: Route): Section {
   const [a, , c] = r.parts;
   if (a === 'ai') return 'ai';
@@ -24,6 +25,7 @@ function sectionOf(r: Route): Section {
   if (a === 'sources') return 'sources';
   if (a === 'method' || a === 'about') return 'method';
   if (a === 'recipe') return 'recipe';
+  if (a === 'check') return 'check';
   return 'home';
 }
 
@@ -80,6 +82,7 @@ export default function App() {
     // 주소가 바깥에서 바뀌면(링크·뒤로 가기) 화면을 새로 만든다. 화면 안에서 고친 주소(replaceState)는 경로 상태를 바꾸지 않는다
     else if (section === 'sources') view = <Sources key={`s-${route.params.get('c') ?? ''}`} categories={list} initialKey={route.params.get('c') ?? ''} />;
     else if (section === 'recipe') view = <Recipe key={`r-${route.params.toString()}`} categories={list} params={route.params} />;
+    else if (section === 'check') view = <Check categories={list} />;
     else if (section === 'method') view = <Method meta={meta} />;
     else if (section === 'ai') view = <Ais meta={meta} />;
     else view = <Home categories={Array.isArray(cats) ? cats : null} meta={meta} />;
@@ -121,9 +124,10 @@ export default function App() {
               <span className="nav-label" id="nav-use">
                 USE <small>관측 쓰기</small>
               </span>
-              <a href="#/recipe" className="nav-cta" aria-current={section === 'recipe' ? 'page' : undefined}>
-                정보 레시피 만들기
+              <a href="#/check" className="nav-cta" aria-current={section === 'check' ? 'page' : undefined}>
+                답변 성분표
               </a>
+              {link('recipe', '#/recipe', '정보 레시피')}
             </div>
           </nav>
         </header>

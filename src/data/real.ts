@@ -1,7 +1,8 @@
 // 실데이터 공급자: collect/build-data.mjs가 만든 정적 파일(public/data)을 읽는다.
 // 브라우저는 GenRank API를 부르지 않는다 (키 노출·CORS). 값은 GenRank.com 데이터를 AI DIET가 가공한 것이다.
 import { purposeFromKey } from '../domain/labels';
-import type { AiProfiles, CategoryDiet, CategoryNode, DataMeta, DataProvider } from './model';
+import type { DomainTypes } from '../domain/answerCheck';
+import type { AiProfiles, CategoryDiet, CategoryNode, DataMeta, DataProvider, Rankings } from './model';
 
 const BASE = `${import.meta.env.BASE_URL}data/`;
 
@@ -70,4 +71,7 @@ export const realProvider: DataProvider = {
     return d ? { ...d, category: withPurpose(d.category) } : null;
   },
   loadProfiles: () => get<AiProfiles>('ai-profiles.json'),
+  // 순위 파일이 없거나 깨져도 식단 화면은 그대로 보여 준다
+  loadDomainTypes: () => get<DomainTypes | null>('domain-types.json'),
+  loadRankings: () => get<Rankings | null>('rankings.json').catch(() => null),
 };

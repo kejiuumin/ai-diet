@@ -120,6 +120,12 @@ export default function Home({ categories, meta }: { categories: CategoryNode[] 
         </article>
         <article className="entry use">
           <p className="entry-kicker">USE · 관측 쓰기</p>
+          <h2>받은 AI 답변의 출처 성분표 보기</h2>
+          <p>AI 답변을 링크까지 붙여 넣으면 인용된 사이트를 출처 종류별로 세어 주고, 그 AI의 평소 관측과 비교해요. 원하는 출처가 빠졌으면 다시 물어볼 질문도 만들어요.</p>
+          <a className="btn primary" href="#/check">
+            답변 성분표 보기
+          </a>
+          <hr className="entry-sep" />
           <h2>원하는 출처를 요청하는 질문 만들기</h2>
           <p>원하는 출처가 그 분야에서 얼마나 등장했는지에 따라 조건의 세기와 확인 방법이 달라지는 프롬프트를 만들어요.</p>
           <ol className="steps-mini">
@@ -127,7 +133,7 @@ export default function Home({ categories, meta }: { categories: CategoryNode[] 
             <li>원하는 출처 유형 고르기</li>
             <li>관측 근거 확인하고 프롬프트 복사</li>
           </ol>
-          <a className="btn primary" href="#/recipe">
+          <a className="btn" href="#/recipe">
             정보 레시피 만들기
           </a>
         </article>

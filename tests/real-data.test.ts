@@ -81,3 +81,25 @@ describe.skipIf(!has)('실데이터 분야 검색 (622개)', async () => {
     for (const e of c.entries) if (e.node.parent) expect(c.byKey.has(e.node.parent)).toBe(true);
   });
 });
+
+describe.skipIf(!existsSync(join(DIR, 'rankings.json')))('GenRank 브랜드 순위 (rankings.json)', () => {
+  const rk = existsSync(join(DIR, 'rankings.json')) ? read('rankings.json') : null;
+  const manifest = has ? read('manifest.json') : null;
+  const ok = new Set((has ? read('categories.json') : []).filter((c: { status: string }) => c.status === 'ok').map((c: { key: string }) => c.key));
+
+  it('식단과 같은 주이고, 관측 있는 분야만 담는다', () => {
+    expect(rk.week).toBe(manifest.weekStart);
+    for (const k of Object.keys(rk.categories)) expect(ok.has(k), k).toBe(true);
+  });
+  it('공개 범위: 분야마다 상위 3개 이름·순위·지난주 순위만 (점수·id 없음), 순위 그대로', () => {
+    for (const [k, v] of Object.entries<{ total: number; top: { name: string; rank: number; prev: number | null }[] }>(rk.categories)) {
+      expect(v.top.length, k).toBeGreaterThan(0);
+      expect(v.top.length, k).toBeLessThanOrEqual(3);
+      v.top.forEach((r, i) => {
+        expect(Object.keys(r).sort()).toEqual(['name', 'prev', 'rank']);
+        expect(r.rank).toBe(i + 1);
+      });
+      expect(v.total).toBeGreaterThanOrEqual(v.top.length);
+    }
+  });
+});

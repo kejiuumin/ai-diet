@@ -14,5 +14,7 @@ export const provider: DataProvider =
         loadCategories: () => demo().then((p) => p.loadCategories()),
         loadDiet: (key) => demo().then((p) => p.loadDiet(key)),
         loadProfiles: () => demo().then((p) => p.loadProfiles()),
+        loadRankings: async () => null,
+        loadDomainTypes: () => demo().then((p) => p.loadDomainTypes()),
       }
     : realProvider;

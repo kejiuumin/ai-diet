@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 
 // 실데이터(public/data) 빌드 점검: 접근성 위반 0, 가로 넘침 0, 콘솔 오류 0, (휴대폰) 터치 영역 44px.
 // 값 자체(몇 %인지)는 주마다 바뀌므로 확인하지 않고, 화면의 규칙(표본 부족은 개수만, 상태별 안내 등)을 확인한다.
 const PAGES = [
   '#/recipe?t=public,media', // 빠른 모드
+  '#/check',
   '#/',
   '#/ai',
   '#/explore',
@@ -119,7 +121,7 @@ test('정적 페이지 주소로 들어와도 앱 화면이 뜨고, 앱 안 링�
   await page.goto('c/products-food-coffee/');
   await expect(page.getByRole('heading', { level: 1, name: '커피의 AI 정보 식단' })).toBeVisible();
   await expect(page.locator('.nutri, .label-deck, table').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /GenRank.com에서 '커피' AI 추천 브랜드 순위 보기/ })).toHaveAttribute('href', 'https://www.genrank.com/ko-kr/c/products-food-coffee');
+  await expect(page.getByRole('link', { name: /GenRank.com에서 '커피' (AI 추천 브랜드 순위|전체 순위) 보기/ })).toHaveAttribute('href', 'https://www.genrank.com/ko-kr/c/products-food-coffee');
   await page.getByRole('link', { name: '이 분야로 레시피 만들기' }).click();
   await expect(page).toHaveURL(/#\/recipe\?c=products-food-coffee/);
   await expect(page.getByRole('form', { name: '레시피 조건 (빠른 모드)' })).toContainText('근거로 쓸 분야: 커피');
@@ -149,4 +151,29 @@ test('공유 미리보기: 모든 페이지에 큰 이미지(og:image)와 그 �
   const img = await request.get('og.png');
   expect(img.status()).toBe(200);
   expect(img.headers()['content-type']).toContain('image/png');
+});
+
+test('분야 화면: GenRank.com 브랜드 순위 상위 3개를 발표 그대로 보여 주고, 전체 순위로 연결한다', async ({ page }) => {
+  const rk = JSON.parse(readFileSync('public/data/rankings.json', 'utf8'));
+  const key = 'products-food';
+  const entry = rk.categories[key];
+  test.skip(!entry, '이 분야 순위가 아직 없음');
+  await page.goto(`#/c/${key}`);
+  const sec = page.getByRole('region', { name: 'GenRank.com AI 추천 브랜드 순위' });
+  await expect(sec.getByRole('listitem')).toHaveCount(entry.top.length);
+  for (const r of entry.top) await expect(sec.getByRole('listitem').nth(r.rank - 1)).toContainText(r.name);
+  await expect(sec).toContainText('그대로 옮겼어요');
+  await expect(sec.getByRole('link', { name: /전체 순위 보기/ })).toHaveAttribute('href', `https://www.genrank.com/ko-kr/c/${key}`);
+});
+
+test('답변 성분표: 실제 분류표로 유형을 붙이고, AI를 고르면 평소 관측과 나란히 보여 준다', async ({ page }) => {
+  await page.goto('#/check');
+  await page.getByLabel(/AI 답변 \(링크/).fill('추천: https://m.blog.naver.com/a https://www.youtube.com/b https://www.kca.go.kr/c https://www.mois.go.kr/d');
+  const res = page.getByRole('region', { name: '성분표 결과' });
+  await expect(res.getByRole('status').first()).toContainText('사이트 4곳');
+  await expect(res.getByRole('row', { name: /^공공/ })).toContainText('2곳');
+  await expect(res).toContainText('주소 규칙(정부 주소)');
+  await page.getByLabel('답변한 AI').selectOption({ label: 'GPT-6 Luna' });
+  await expect(res.getByRole('columnheader', { name: /평소 GPT-6 Luna/ })).toContainText('AI 전체 성향');
+  await expect(res).toContainText('AI DIET 가공');
 });

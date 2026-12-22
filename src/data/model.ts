@@ -3,6 +3,7 @@
 // 구성비(유형별 인용 수)와 편식 지수는 질문 단위 데이터가 있는 분야에만 들어온다.
 import type { SourceType } from '../domain/sourceTypes';
 import type { Purpose } from '../domain/labels';
+import type { DomainTypes } from '../domain/answerCheck';
 
 export interface AiPanelMember {
   id: string;
@@ -153,6 +154,22 @@ export interface AiProfiles {
   overall: { answers: number; types: Record<SourceType, { k: number; n: number; p: number }>; note: string };
 }
 
+/** GenRank.com 분야별 AI 추천 브랜드 순위 (상위 몇 개만, 발표 그대로) */
+export interface BrandRank {
+  name: string;
+  rank: number;
+  /** 지난주 순위. 새로 들어왔거나 비교할 수 없으면 null */
+  prev: number | null;
+}
+export interface Rankings {
+  source: string;
+  week: string;
+  previousWeek: string | null;
+  methodology: string | null;
+  top: number;
+  categories: Record<string, { total: number; top: BrandRank[] }>;
+}
+
 export interface DataProvider {
   /** 개발용 임시 데이터면 true: 화면에 DEMO 표시를 띄운다 */
   readonly isDemo: boolean;
@@ -162,4 +179,8 @@ export interface DataProvider {
   loadDiet(key: string): Promise<CategoryDiet | null>;
   /** AI별 전체 출처 성향. 없으면 null (DEMO) */
   loadProfiles(): Promise<AiProfiles | null>;
+  /** GenRank.com 브랜드 순위. 없으면 null (DEMO) */
+  loadRankings(): Promise<Rankings | null>;
+  /** 사이트 → GenRank 출처 유형 표 (답변 성분표용) */
+  loadDomainTypes(): Promise<DomainTypes | null>;
 }

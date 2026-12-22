@@ -30,5 +30,6 @@ export const SECTION_META = {
   explore: { path: 'explore/', title: '분야 탐색', desc: '분야별로 AI 답변에 인용된 출처 유형 데이터가 얼마나 있는지 확인하고, 분야별 AI 정보 식단을 찾아보세요. 데이터 출처: GenRank.com' },
   sources: { path: 'sources/', title: '출처 탐험', desc: 'AI 답변이 실제로 인용한 사이트를 분야·출처 유형·AI별로 찾아보세요. 데이터 출처: GenRank.com' },
   method: { path: 'method/', title: '분석 방법', desc: 'AI DIET가 등장률·90% 범위·표본 수준을 계산하는 방법과, 재지 않는 것(정확성·품질 평가 아님)을 설명합니다.' },
+  check: { path: 'check/', title: '답변 성분표', desc: 'ChatGPT·Gemini·Claude 같은 AI 답변을 붙여 넣으면 인용된 사이트를 출처 종류(포털·블로그, 언론, 공공 등)별로 세어 보여 주고, 같은 AI의 평소 관측과 비교해 드려요. 데이터 출처: GenRank.com' },
   recipe: { path: 'recipe/', title: '정보 레시피', desc: '알고 싶은 것·목적·원하는 출처를 고르면, AI들이 실제로 인용해 온 출처에 맞춰 조건이 달라지는 프롬프트를 만들어 드려요.' },
 } as const;
